@@ -1,26 +1,500 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* MOOD 1 (Default): Netflix Noir — Pure Cinema Black + #141414 + White + Netflix Red */
+:root,
+html[data-mood="obsidian"] {
+  --bg: #000000;
+  --bg-soft: #141414;
+  --surface: #181818;
+  --surface-elevated: #222222;
+  --surface-glass: rgba(16, 16, 16, 0.88);
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(229, 9, 20, 0.48);
+  --ink: #ffffff;
+  --ink-muted: #b3b3b3;
+  --ink-faint: #808080;
+  --accent: #e50914;
+  --accent-rgb: 229, 9, 20;
+  --accent-soft: rgba(229, 9, 20, 0.16);
+  --stage-glow: rgba(229, 9, 20, 0.11);
+  --portrait-halo: rgba(229, 9, 20, 0.22);
+  --cord: #8c8c8c;
+  --cord-bead: #e50914;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* MOOD 2: Wayne Graphite — Dusky Gunmetal Charcoal + Crisp Silver White */
+html[data-mood="graphite"] {
+  --bg: #111317;
+  --bg-soft: #181b21;
+  --surface: #1f232b;
+  --surface-elevated: #292f3a;
+  --surface-glass: rgba(24, 27, 33, 0.88);
+  --line: rgba(229, 231, 235, 0.14);
+  --line-strong: rgba(229, 231, 235, 0.38);
+  --ink: #ffffff;
+  --ink-muted: #b8bec9;
+  --ink-faint: #848d9c;
+  --accent: #e5e7eb;
+  --accent-rgb: 229, 231, 235;
+  --accent-soft: rgba(229, 231, 235, 0.14);
+  --stage-glow: rgba(180, 190, 205, 0.14);
+  --portrait-halo: rgba(205, 212, 224, 0.2);
+  --cord: #9ca3af;
+  --cord-bead: #e5e7eb;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* MOOD 3: Gotham Midnight — Deep Storm Navy-Black + Netflix Crimson */
+html[data-mood="navy"] {
+  --bg: #070b14;
+  --bg-soft: #0c1220;
+  --surface: #121a2b;
+  --surface-elevated: #1a253d;
+  --surface-glass: rgba(10, 16, 29, 0.88);
+  --line: rgba(255, 255, 255, 0.12);
+  --line-strong: rgba(229, 9, 20, 0.44);
+  --ink: #ffffff;
+  --ink-muted: #b3c0d4;
+  --ink-faint: #75869f;
+  --accent: #e50914;
+  --accent-rgb: 229, 9, 20;
+  --accent-soft: rgba(229, 9, 20, 0.16);
+  --stage-glow: rgba(38, 66, 120, 0.2);
+  --portrait-halo: rgba(229, 9, 20, 0.2);
+  --cord: #8c9db8;
+  --cord-bead: #e50914;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    transition: background-color 0.7s ease, color 0.5s ease;
+    scroll-behavior: auto;
+  }
+
+  body {
+    font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+    background-color: var(--bg);
+    color: var(--ink);
+    transition: background-color 0.7s ease, color 0.5s ease;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background: var(--accent);
+    color: #000000;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* Unified Netflix-style tall condensed display font */
+.font-name,
+.font-display {
+  font-family: var(--font-display), "Arial Narrow", sans-serif;
+}
+
+.font-editorial {
+  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
+}
+
+/* Single-line condensed sizing: all 17 chars of HARSHVARDHAN AMAN fit cleanly from 360px to 1920px */
+.hero-name-line {
+  font-size: clamp(2.35rem, 8.6vw, 7.2rem);
+  letter-spacing: 0.08em;
+  line-height: 0.96;
+}
+
+.intro-portfolio-line {
+  font-size: clamp(2.65rem, 9.5vw, 8rem);
+  letter-spacing: 0.14em;
+  line-height: 0.96;
+}
+
+.intro-name-char,
+.intro-port-char,
+.shutter-char,
+.flip-char {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+/* Guaranteed generous margins on every viewport size */
+.wrap {
+  width: 100%;
+  max-width: 1320px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1.25rem, 5vw, 4rem);
+  padding-right: clamp(1.25rem, 5vw, 4rem);
+}
+
+.header-wrap {
+  width: 100%;
+  max-width: 1380px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: clamp(1.25rem, 5vw, 4rem);
+  padding-right: clamp(4.75rem, 8.5vw, 7.25rem);
+}
+
+.reel-track {
+  padding-left: clamp(1.25rem, 5vw, 4rem);
+  padding-right: clamp(1.25rem, 5vw, 4rem);
+}
+
+@media (min-width: 1024px) {
+  .reel-track {
+    padding-left: max(clamp(1.25rem, 5vw, 4rem), calc((100vw - 1320px) / 2 + clamp(1.25rem, 5vw, 4rem)));
+    padding-right: max(clamp(4rem, 8vw, 7rem), calc((100vw - 1320px) / 2 + 5rem));
+  }
+}
+
+/* Lightweight matte carbon-kevlar weave */
+.kevlar-surface {
+  background-image:
+    repeating-linear-gradient(
+      45deg,
+      rgba(255, 255, 255, 0.008) 0px,
+      rgba(255, 255, 255, 0.008) 2px,
+      transparent 2px,
+      transparent 7px
+    ),
+    repeating-linear-gradient(
+      -45deg,
+      rgba(0, 0, 0, 0.14) 0px,
+      rgba(0, 0, 0, 0.14) 2px,
+      transparent 2px,
+      transparent 7px
+    );
+}
+
+.ambient-pointer-light {
+  background: radial-gradient(
+    circle,
+    rgba(var(--accent-rgb), 0.085) 0%,
+    rgba(var(--accent-rgb), 0.02) 38%,
+    transparent 68%
+  );
+  will-change: transform;
+}
+
+.portrait-radial-glow {
+  background: radial-gradient(
+    circle at 50% 55%,
+    var(--portrait-halo) 0%,
+    rgba(var(--accent-rgb), 0.06) 42%,
+    transparent 70%
+  );
+}
+
+.cutout-portrait {
+  mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
+  filter: contrast(1.06) brightness(0.96) saturate(0.96);
+}
+
+/* Netflix-crisp navigation links */
+.nav-link {
+  position: relative;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--ink-muted);
+  padding-bottom: 4px;
+  transition: color 0.22s ease;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-link:hover,
+.nav-link.is-active {
+  color: var(--ink);
+}
+
+.nav-link:hover::after,
+.nav-link.is-active::after {
+  transform: scaleX(1);
+}
+
+.nav-link-accent {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.mobile-menu-overlay {
+  animation: fade-curtain 0.25s ease-out both;
+}
+
+@keyframes fade-curtain {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.mobile-nav-link {
+  opacity: 0;
+  transform: translateY(-16px);
+  animation: drop-nav-link 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes drop-nav-link {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Chamfered tactical armor-plate card geometry */
+.armor-plate {
+  position: relative;
+  padding: 1.35rem;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  clip-path: polygon(
+    16px 0,
+    100% 0,
+    100% calc(100% - 16px),
+    calc(100% - 16px) 100%,
+    0 100%,
+    0 16px
+  );
+  transition: border-color 0.3s ease, box-shadow 0.35s ease;
+}
+
+@media (min-width: 640px) {
+  .armor-plate {
+    padding: 1.75rem;
+  }
+}
+
+.armor-plate:hover,
+.armor-plate[data-active="true"] {
+  border-color: var(--line-strong);
+  box-shadow: 0 22px 54px -26px rgba(0, 0, 0, 0.85);
+}
+
+.armor-pill,
+.royal-pill {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-glass);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+}
+
+.armor-btn-solid,
+.armor-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.85rem 1.65rem;
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
+  transition: transform 0.22s ease, opacity 0.22s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.armor-btn-solid {
+  background: var(--accent);
+  color: #ffffff;
+}
+
+html[data-mood="graphite"] .armor-btn-solid {
+  color: #111317;
+}
+
+.armor-btn-solid:hover {
+  transform: translateY(-1px);
+  opacity: 0.92;
+}
+
+.armor-btn-outline {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-glass);
+  color: var(--ink);
+}
+
+.armor-btn-outline:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.editorial-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding-bottom: 5px;
+  border-bottom: 1.5px solid var(--line-strong);
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  transition: border-color 0.25s ease, color 0.25s ease;
+}
+
+.editorial-cta:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.plate-sheen {
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(var(--accent-rgb), 0.14) 48%,
+    transparent 66%
+  );
+  transform: translateX(-110%);
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.armor-plate:hover .plate-sheen {
+  transform: translateX(110%);
+}
+
+.surface-spotlight {
+  background: radial-gradient(
+    380px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(var(--accent-rgb), 0.1),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.armor-plate:hover .surface-spotlight,
+.ledger-row:hover .surface-spotlight {
+  opacity: 1;
+}
+
+.ledger-gold-line {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.5px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ledger-row:hover .ledger-gold-line {
+  transform: scaleX(1);
+}
+
+.plate-fallback {
+  background:
+    linear-gradient(135deg, rgba(var(--accent-rgb), 0.08) 0%, transparent 52%),
+    repeating-linear-gradient(
+      90deg,
+      transparent 0,
+      transparent 47px,
+      rgba(var(--accent-rgb), 0.05) 48px
+    ),
+    var(--surface-elevated);
+}
+
+.lamp-cone {
+  opacity: 0.4;
+  animation: lamp-pulse 0.8s ease-out;
+}
+
+@keyframes lamp-pulse {
+  0% { opacity: 0.95; transform: scale(1.12); }
+  100% { opacity: 0.4; transform: scale(1); }
+}
+
+.eq-bar-1 { animation: eq-bounce 0.85s ease-in-out infinite; }
+.eq-bar-2 { animation: eq-bounce 0.65s ease-in-out 0.15s infinite; }
+.eq-bar-3 { animation: eq-bounce 0.9s ease-in-out 0.3s infinite; }
+
+@keyframes eq-bounce {
+  0%, 100% { height: 4px; }
+  50% { height: 12px; }
+}
+
+/* Living Botanical Tree — Pendulum Fruit Sway & Gentle Falling Leaves */
+.tree-fruit-pendulum {
+  animation-name: tree-fruit-sway;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: transform;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tree-fruit-pendulum:hover,
+.tree-fruit-pendulum:focus-within {
+  animation-play-state: paused;
+  transform: rotate(0deg) scale(1.045);
+}
+
+.tree-fruit-pendulum:hover .tree-fruit-caption,
+.tree-fruit-pendulum:focus-within .tree-fruit-caption {
+  opacity: 1;
+}
+
+@keyframes tree-fruit-sway {
+  0%, 100% {
+    transform: rotate(calc(var(--sway-deg, 1.8deg) * -1));
+  }
+  50% {
+    transform: rotate(var(--sway-deg, 1.8deg));
+  }
+}
+
+.tree-drifting-leaf {
+  animation-name: tree-leaf-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes tree-leaf-fall {
+  0% {
+    transform: translate3d(0, -24px, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.72;
+  }
+  38% {
+    transform: translate3d(-28px, 34vh, 0) rotate(130deg);
+  }
+  68% {
+    transform: translate3d(24px, 68vh, 0) rotate(255deg);
+    opacity: 0.58;
+  }
+  100% {
+    transform: translate3d(-16px, 105vh, 0) rotate(390deg);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eq-bar-1,
+  .eq-bar-2,
+  .eq-bar-3,
+  .mobile-menu-overlay,
+  .mobile-nav-link,
+  .tree-fruit-pendulum,
+  .tree-drifting-leaf {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
 }
