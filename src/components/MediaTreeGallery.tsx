@@ -26,6 +26,7 @@ interface MediaItem {
   height: number | null;
   isVideo: boolean;
   uploadedAt: string;
+  takenDate?: string | null;
 }
 
 interface MediaTreeGalleryProps {
@@ -104,7 +105,6 @@ const LEAF_FRONT_PALETTE = ["#244d2a", "#2e6132", "#3a7338", "#4d8541", "#639a4e
 const LEAF_VEIN_DARK = "#1a3820";
 const LEAF_VEIN_LIGHT = "#8dbb71";
 
-/** Deterministic PRNG so the tree stays consistent across renders and resizes. */
 function hashString(input: string): number {
   let h = 2166136261;
   for (let i = 0; i < input.length; i++) {
@@ -149,7 +149,6 @@ function evalCubicTangent(c: CubicCurve, t: number): Point {
   };
 }
 
-/** Binary search along a monotonic X branch curve so every twine attaches directly onto the limb. */
 function findPointAtX(c: CubicCurve, targetX: number): { point: Point; t: number } {
   const increasing = c.p3.x >= c.p0.x;
   let lo = 0;
@@ -167,7 +166,6 @@ function findPointAtX(c: CubicCurve, targetX: number): { point: Point; t: number
   return { point: evalCubic(c, t), t };
 }
 
-/** Builds a closed tapered polygon silhouette from a cubic curve (real wooden limb look). */
 function buildTaperedBranch(
   curve: CubicCurve,
   startWidth: number,
@@ -187,7 +185,6 @@ function buildTaperedBranch(
     const nx = -tan.y / len;
     const ny = tan.x / len;
 
-    // Slight natural easing so limbs stay sturdy near the fork and taper softly near the tip.
     const halfW = (startWidth * Math.pow(1 - t, 0.85) + endWidth * Math.pow(t, 0.85)) * 0.5;
 
     leftSide.push({ x: pt.x + nx * halfW, y: pt.y + ny * halfW });
@@ -214,7 +211,6 @@ function buildTaperedBranch(
   return { outlinePath, ridgePaths };
 }
 
-/** Adds an organic fan-shaped cluster of lanceolate leaves around a twig coordinate. */
 function addLeafCluster(
   rng: () => number,
   origin: Point,
@@ -252,7 +248,6 @@ function addLeafCluster(
   }
 }
 
-/** Calculates exact pixel width & height preserving the photo's true natural aspect ratio. */
 function computeFruitSize(
   rawRatio: number,
   targetArea: number,
@@ -292,7 +287,6 @@ function computeFruitSize(
   return { w: Math.round(w), h: Math.round(h) };
 }
 
-/** Master deterministic tree layout engine synchronizing trunk, limbs, leaves, roots & hanging photos. */
 function buildTreeLayout(
   items: MediaItem[],
   containerWidth: number,
@@ -302,7 +296,9 @@ function buildTreeLayout(
   const W = Math.max(300, Math.min(1260, Math.round(containerWidth)));
   const isMobile = W < 640;
   const isWide = W >= 1060;
-  const rng = createRng(hashString(`${folder}:${items.length}:${items.map((i) => i.fileId).join(",")}`));
+  const rng = createRng(
+    hashString(`${folder}:${items.length}:${items.map((i) => i.fileId).join(",")}`)
+  );
   const leafDensity = items.length > 48 ? 0.55 : items.length > 24 ? 0.78 : 1;
 
   const baseTrunkX = isMobile ? 38 : W * 0.5;
@@ -326,10 +322,8 @@ function buildTreeLayout(
     return item.isVideo ? 16 / 9 : 4 / 3;
   };
 
-  // Start tiers comfortably below the lush crown dome.
   let currentY = isMobile ? 168 : 215;
 
-  // Group items into organic horizontal tiers.
   interface TierPlan {
     left: Array<{ item: MediaItem; idx: number }>;
     right: Array<{ item: MediaItem; idx: number }>;
@@ -339,7 +333,6 @@ function buildTreeLayout(
   let cursor = 0;
 
   if (isMobile) {
-    // On narrow phones, every photo hangs generously beneath its own sweeping branch arching right.
     while (cursor < items.length) {
       tiers.push({
         left: [],
@@ -372,7 +365,6 @@ function buildTreeLayout(
         });
         cursor += 2;
       } else {
-        // Odd leftover photo alternates side gracefully.
         const onRight = tierIndex % 2 === 0;
         tiers.push({
           left: onRight ? [] : [{ item: items[cursor], idx: cursor }],
@@ -384,7 +376,6 @@ function buildTreeLayout(
     }
   }
 
-  // Helper to attach one side's sweeping limb, secondary leafy twigs, and hanging fruits.
   const placeSideLimb = (
     side: -1 | 1,
     slotItems: Array<{ item: MediaItem; idx: number }>,
@@ -392,12 +383,11 @@ function buildTreeLayout(
     tierProgress: number
   ): number => {
     const trunkX = trunkCenterAtY(tierBaseY + 34);
-    const trunkHalf = (isMobile ? 13 : 16 + tierProgress * 16);
+    const trunkHalf = isMobile ? 13 : 16 + tierProgress * 16;
     const edgePad = isMobile ? 18 : 20;
     const availSpace =
       side === 1 ? W - edgePad - (trunkX + trunkHalf + 10) : trunkX - trunkHalf - 10 - edgePad;
 
-    // Empty balancing branch for visual harmony when a tier only has a photo on one side (e.g., N=1!).
     if (slotItems.length === 0) {
       const reach = Math.min(availSpace * (0.58 + rng() * 0.2), isWide ? 290 : 210);
       const forkY = tierBaseY + 42 + rng() * 14;
@@ -418,7 +408,6 @@ function buildTreeLayout(
         isPrimary: true,
       });
 
-      // Sprout lush balancing twig sprays along the empty limb.
       const sprCount = Math.max(2, Math.round(4 * leafDensity));
       for (let s = 1; s <= sprCount; s++) {
         const st = s / (sprCount + 0.3);
@@ -464,7 +453,6 @@ function buildTreeLayout(
       return tierBaseY + 72;
     }
 
-    // Compute exact non-overlapping photo sizes strictly from natural aspect ratios.
     const count = slotItems.length;
     const gapBetween = 24;
     const usableW = Math.max(120, availSpace - (count > 1 ? gapBetween : 0) - 18);
@@ -486,7 +474,6 @@ function buildTreeLayout(
       return { ...slot, w: sz.w, h: sz.h };
     });
 
-    // Shrink proportionally only if a 2-photo limb exceeds side width.
     if (count > 1) {
       const totalW = sized.reduce((acc, s) => acc + s.w, 0);
       if (totalW > usableW) {
@@ -498,10 +485,8 @@ function buildTreeLayout(
       }
     }
 
-    // Compute X center of each fruit cleanly outward from the trunk.
     const centerXs: number[] = [];
     if (isMobile) {
-      // Stagger slightly across mobile width for natural rhythm while staying centered cleanly.
       const s0 = sized[0];
       const slack = Math.max(0, availSpace - s0.w - 10);
       const offsetFrac = 0.25 + (s0.idx % 3) * 0.26;
@@ -510,7 +495,6 @@ function buildTreeLayout(
     } else if (count === 1) {
       const s0 = sized[0];
       const slack = Math.max(0, availSpace - s0.w - 22);
-      // Natural stagger so upper crown fruits tuck slightly closer, lower boughs spread wide.
       const frac = 0.28 + tierProgress * 0.24 + rng() * 0.22;
       const cx = trunkX + side * (trunkHalf + 22 + s0.w * 0.5 + slack * Math.min(0.88, frac));
       centerXs.push(cx);
@@ -522,7 +506,6 @@ function buildTreeLayout(
       centerXs.push(innerCx, outerCx);
     }
 
-    // Build sweeping wooden limb curving directly over all attached fruits and extending into leafy tips.
     const outerFruitIdx = count - 1;
     const outermostX = centerXs[outerFruitIdx];
     const outerTipX =
@@ -551,7 +534,6 @@ function buildTreeLayout(
       isPrimary: true,
     });
 
-    // Secondary upward & outward twigs creating real canopy richness above the hanging photos.
     const twigCount = Math.max(3, Math.round((isMobile ? 3 : count > 1 ? 6 : 4) * leafDensity));
     for (let tw = 0; tw < twigCount; tw++) {
       const frac = 0.24 + (tw / Math.max(1, twigCount - 1)) * 0.68;
@@ -592,7 +574,6 @@ function buildTreeLayout(
       );
     }
 
-    // Lush leaf spray right at the outer tip of the limb.
     addLeafCluster(
       rng,
       mainLimb.p3,
@@ -603,7 +584,6 @@ function buildTreeLayout(
       leavesFront
     );
 
-    // Subtle interior canopy leaves tucked near the fork where limb meets trunk.
     addLeafCluster(
       rng,
       evalCubic(mainLimb, 0.2),
@@ -614,7 +594,6 @@ function buildTreeLayout(
       leavesFront
     );
 
-    // Snap each hanging fruit's twine knot pixel-accurately onto the overhead branch curve.
     let deepestY = tierBaseY + 72;
     sized.forEach((s, localIdx) => {
       const targetX = centerXs[localIdx];
@@ -623,7 +602,6 @@ function buildTreeLayout(
       const fruitBottom = point.y + ropeLen + s.h + 26;
       if (fruitBottom > deepestY) deepestY = fruitBottom;
 
-      // Tiny sprig of fresh leaves growing right where the twine loops around the branch.
       addLeafCluster(rng, point, side === 1 ? -35 : 215, 3, 0.72, leavesBack, leavesFront);
 
       fruits.push({
@@ -646,7 +624,6 @@ function buildTreeLayout(
     return deepestY;
   };
 
-  // Place all tiers top-to-bottom.
   tiers.forEach((tier, tierIdx) => {
     const progress = tiers.length <= 1 ? 0.5 : tierIdx / (tiers.length - 1);
     const tierStart = currentY;
@@ -655,11 +632,9 @@ function buildTreeLayout(
     currentY = Math.max(leftBottom, rightBottom) + (isMobile ? 54 : 62);
   });
 
-  // Ground line & total height sit right beneath the lowest hanging fruit.
   const groundY = currentY + (isMobile ? 84 : 112);
   const totalHeight = groundY + (isMobile ? 76 : 92);
 
-  // Build lush rounded upper crown shoots above the top tier so it looks like a real tree top.
   const crownBaseY = isMobile ? 182 : 226;
   const crownCenterX = trunkCenterAtY(crownBaseY);
   const crownTargets: Array<{ dx: number; dy: number; w0: number; leafCount: number }> = isMobile
@@ -681,7 +656,7 @@ function buildTreeLayout(
     const endX = Math.max(24, Math.min(W - 24, crownCenterX + ct.dx));
     const endY = Math.max(38, crownBaseY + ct.dy);
     const shoot: CubicCurve = {
-      p0: { x: crownCenterX + (ct.dx * 0.06), y: crownBaseY + 12 },
+      p0: { x: crownCenterX + ct.dx * 0.06, y: crownBaseY + 12 },
       p1: { x: crownCenterX + ct.dx * 0.32, y: crownBaseY + ct.dy * 0.45 },
       p2: { x: endX - ct.dx * 0.14, y: endY + 26 },
       p3: { x: endX, y: endY },
@@ -717,19 +692,28 @@ function buildTreeLayout(
     );
   });
 
-  // Extra soft dome crown filler leaves tucked behind upper shoots for full natural silhouette.
   const domeSamples = isMobile ? 5 : 8;
   for (let i = 0; i < domeSamples; i++) {
     const frac = i / Math.max(1, domeSamples - 1);
     const angle = Math.PI + frac * Math.PI;
     const rx = isMobile ? 115 : Math.min(230, W * 0.24);
     const ry = isMobile ? 62 : 95;
-    const lx = Math.max(26, Math.min(W - 26, crownCenterX + Math.cos(angle) * rx + (isMobile ? 76 : 0)));
+    const lx = Math.max(
+      26,
+      Math.min(W - 26, crownCenterX + Math.cos(angle) * rx + (isMobile ? 76 : 0))
+    );
     const ly = crownBaseY - 40 + Math.sin(angle) * ry;
-    addLeafCluster(rng, { x: lx, y: ly }, -90 + (rng() - 0.5) * 80, Math.round(7 * leafDensity), 1.3, leavesBack, leavesFront);
+    addLeafCluster(
+      rng,
+      { x: lx, y: ly },
+      -90 + (rng() - 0.5) * 80,
+      Math.round(7 * leafDensity),
+      1.3,
+      leavesBack,
+      leavesFront
+    );
   }
 
-  // Build organic tapered wooden main trunk with natural buttress flare into the ground.
   const trunkTopY = crownBaseY - 8;
   const trunkSteps = Math.max(24, Math.round((groundY - trunkTopY) / 26));
   const trunkLeft: Point[] = [];
@@ -763,7 +747,6 @@ function buildTreeLayout(
     line.map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")
   );
 
-  // Subtle green moss patches clinging to the bark.
   const mossPatches: TreeLayout["mossPatches"] = [];
   const mossCount = Math.max(3, Math.round((groundY - trunkTopY) / 220));
   for (let m = 0; m < mossCount; m++) {
@@ -781,12 +764,9 @@ function buildTreeLayout(
     });
   }
 
-  // Spreading gnarled roots anchoring the trunk into the ground mound.
   const groundCx = trunkCenterAtY(groundY);
   const roots: BranchGeometry[] = [];
-  const rootOffsets = isMobile
-    ? [-26, 22, 68, 126]
-    : [-152, -92, -38, 36, 94, 158];
+  const rootOffsets = isMobile ? [-26, 22, 68, 126] : [-152, -92, -38, 36, 94, 158];
 
   rootOffsets.forEach((dx, idx) => {
     const clampedEndX = Math.max(10, Math.min(W - 10, groundCx + dx));
@@ -806,7 +786,6 @@ function buildTreeLayout(
     });
   });
 
-  // Natural mossy grass blades sprouting softly along the base mound.
   const grassBlades: TreeLayout["grassBlades"] = [];
   const bladeCount = isMobile ? 22 : 42;
   const moundSpan = isMobile ? 170 : Math.min(440, W * 0.48);
@@ -838,7 +817,6 @@ function buildTreeLayout(
   };
 }
 
-/** Pointed botanical leaf silhouette centered at its petiole stem (0,0). */
 function renderLeafPath(leaf: LeafSprite): string {
   const halfW = leaf.width * 0.5;
   const len = leaf.length;
@@ -856,6 +834,11 @@ function formatDate(iso: string): string {
   });
 }
 
+function getDisplayDate(item: MediaItem): string {
+  const custom = (item.takenDate || "").trim();
+  return custom || formatDate(item.uploadedAt);
+}
+
 const DRIFTING_LEAVES = [
   { left: "12%", delay: "0s", dur: "14s", size: 11, color: "#4e8140" },
   { left: "28%", delay: "-4s", dur: "18s", size: 9, color: "#3b6933" },
@@ -869,7 +852,7 @@ export function MediaTreeGallery({
   folder,
   heading,
   emptyTitle = "No Frames Added Yet",
-  emptyHint = "Upload photos or short clips from the Media Studio and they will hang from this tree automatically.",
+  emptyHint = "Upload photos or short clips from your Harvish Admin Center or /upload and they will hang from this tree automatically.",
   hideWhenEmpty = false,
   defaultView = "tree",
 }: MediaTreeGalleryProps) {
@@ -883,7 +866,6 @@ export function MediaTreeGallery({
 
   const wrapperRef = useRef<HTMLDivElement | null>(null);
 
-  // Measure live wrapper width so SVG tree branches & hanging photos stay pixel-locked on every screen.
   useEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
@@ -1017,10 +999,10 @@ export function MediaTreeGallery({
   }
 
   const activeItem = lightboxIdx !== null ? items[lightboxIdx] : null;
+  const activeDate = activeItem ? getDisplayDate(activeItem) : "";
 
   return (
     <div className="space-y-8">
-      {/* Toolbar: Count + Living Tree / Compact Grid Switch */}
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
         <div className="flex items-center gap-3">
           <BladeStar className="h-3.5 w-3.5 text-[#68a052]" />
@@ -1059,7 +1041,6 @@ export function MediaTreeGallery({
         </div>
       </div>
 
-      {/* Measured Live Container */}
       <div ref={wrapperRef} className="relative w-full">
         {viewMode === "tree" ? (
           layout ? (
@@ -1067,7 +1048,6 @@ export function MediaTreeGallery({
               className="relative mx-auto overflow-x-clip"
               style={{ width: layout.width, height: layout.height }}
             >
-              {/* Soft subtle ambient canopy glow blended naturally into dark canvas */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-x-0 top-0 h-[78%]"
@@ -1077,7 +1057,6 @@ export function MediaTreeGallery({
                 }}
               />
 
-              {/* Subtle Falling Botanical Leaves Drifting Gently Through Breeze */}
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
                 {DRIFTING_LEAVES.map((dl, idx) => (
                   <span
@@ -1103,7 +1082,6 @@ export function MediaTreeGallery({
                 ))}
               </div>
 
-              {/* Layer 1: Illustrated Organic Botanical Tree SVG */}
               <svg
                 width={layout.width}
                 height={layout.height}
@@ -1127,7 +1105,6 @@ export function MediaTreeGallery({
                   </radialGradient>
                 </defs>
 
-                {/* Deep Interior Back Foliage (behind trunk & limbs for natural depth) */}
                 <g>
                   {layout.leavesBack.map((leaf, i) => (
                     <g
@@ -1139,7 +1116,6 @@ export function MediaTreeGallery({
                   ))}
                 </g>
 
-                {/* Grounded Mossy Earth Hillock */}
                 <ellipse
                   cx={layout.width < 640 ? 96 : layout.width * 0.5}
                   cy={layout.groundY + 34}
@@ -1148,7 +1124,6 @@ export function MediaTreeGallery({
                   fill={`url(#mound-${folder})`}
                 />
 
-                {/* Spreading Buttress Roots */}
                 <g>
                   {layout.roots.map((root) => (
                     <g key={root.id}>
@@ -1167,7 +1142,6 @@ export function MediaTreeGallery({
                   ))}
                 </g>
 
-                {/* Main Tapered Gnarled Trunk + Hand-Drawn Bark Grain Ridges */}
                 <path d={layout.trunkPath} fill={`url(#bark-${folder})`} />
                 <g>
                   {layout.trunkRidges.map((ridge, idx) => (
@@ -1183,7 +1157,6 @@ export function MediaTreeGallery({
                   ))}
                 </g>
 
-                {/* Clinging Trunk Moss Patches */}
                 <g>
                   {layout.mossPatches.map((mp, idx) => (
                     <ellipse
@@ -1199,7 +1172,6 @@ export function MediaTreeGallery({
                   ))}
                 </g>
 
-                {/* Arching Primary Limbs & Tapered Secondary Twigs */}
                 <g>
                   {layout.branches.map((br) => (
                     <g key={br.id}>
@@ -1218,7 +1190,6 @@ export function MediaTreeGallery({
                   ))}
                 </g>
 
-                {/* Sun-Dappled Outer Botanical Leaf Sprays (with delicate mid-veins) */}
                 <g>
                   {layout.leavesFront.map((leaf, i) => (
                     <g
@@ -1239,7 +1210,6 @@ export function MediaTreeGallery({
                   ))}
                 </g>
 
-                {/* Mossy Grass Tufts Around Roots */}
                 <g>
                   {layout.grassBlades.map((gb, idx) => (
                     <path
@@ -1255,10 +1225,9 @@ export function MediaTreeGallery({
                 </g>
               </svg>
 
-              {/* Layer 2: Real Photos Hanging Like Fruits on Exact Branch Pivots */}
               {layout.fruits.map((fruit) => {
                 const { item, index } = fruit;
-                const dateLabel = formatDate(item.uploadedAt);
+                const dateLabel = getDisplayDate(item);
 
                 return (
                   <div
@@ -1276,7 +1245,6 @@ export function MediaTreeGallery({
                       } as React.CSSProperties
                     }
                   >
-                    {/* Braided Twine Cord + Twig Knot + Two Hanging Sprout Leaves */}
                     <svg
                       width={fruit.cardW}
                       height={fruit.ropeLen + 10}
@@ -1284,7 +1252,6 @@ export function MediaTreeGallery({
                       className="pointer-events-none block overflow-visible"
                       aria-hidden="true"
                     >
-                      {/* Natural curved hemp twine cord from exact branch point down to photo clasp */}
                       <path
                         d={`M ${fruit.cardW * 0.5} 3 Q ${fruit.cardW * 0.5 + fruit.ropeCurveX} ${(fruit.ropeLen + 6) * 0.5} ${fruit.cardW * 0.5} ${fruit.ropeLen + 4}`}
                         fill="none"
@@ -1292,7 +1259,6 @@ export function MediaTreeGallery({
                         strokeWidth="1.8"
                         strokeLinecap="round"
                       />
-                      {/* Living green tendril hugging the twine */}
                       <path
                         d={`M ${fruit.cardW * 0.5} 4 Q ${fruit.cardW * 0.5 - fruit.ropeCurveX * 1.4} ${(fruit.ropeLen + 6) * 0.55} ${fruit.cardW * 0.5} ${fruit.ropeLen + 2}`}
                         fill="none"
@@ -1300,7 +1266,6 @@ export function MediaTreeGallery({
                         strokeWidth="1.05"
                         opacity="0.72"
                       />
-                      {/* Twine loop knot tied right onto the wooden branch */}
                       <circle
                         cx={fruit.cardW * 0.5}
                         cy="3"
@@ -1309,7 +1274,6 @@ export function MediaTreeGallery({
                         stroke="#2c1f16"
                         strokeWidth="1"
                       />
-                      {/* Pair of tiny living green leaves right above the hanging photo */}
                       <g transform={`translate(${fruit.cardW * 0.5}, ${fruit.ropeLen + 1})`}>
                         <path
                           d="M 0 0 C -8 -10, -20 -9, -24 -2 C -16 3, -6 4, 0 0 Z"
@@ -1319,12 +1283,17 @@ export function MediaTreeGallery({
                           d="M 0 0 C 8 -10, 20 -9, 24 -2 C 16 3, 6 4, 0 0 Z"
                           fill="#5f944d"
                         />
-                        {/* Small brass eyelet clasp holding the photo */}
-                        <circle cx="0" cy="2.5" r="3" fill="#2e241b" stroke="#9e8759" strokeWidth="1.2" />
+                        <circle
+                          cx="0"
+                          cy="2.5"
+                          r="3"
+                          fill="#2e241b"
+                          stroke="#9e8759"
+                          strokeWidth="1.2"
+                        />
                       </g>
                     </svg>
 
-                    {/* Shrink-Wrapped Photo/Video Frame — ZERO outer box padding, EXACT aspect ratio */}
                     <button
                       type="button"
                       onClick={() => setLightboxIdx(index)}
@@ -1381,13 +1350,11 @@ export function MediaTreeGallery({
                         />
                       )}
 
-                      {/* Subtle Maximize Hint on Hover */}
                       <span className="pointer-events-none absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
                         <Expand className="h-3.5 w-3.5" />
                       </span>
                     </button>
 
-                    {/* Minimal Hover-Only Floating Tag (never turns the photo into a rigid box) */}
                     <div className="tree-fruit-caption pointer-events-none mt-2 px-1 text-center opacity-0 transition-opacity duration-200">
                       <p className="truncate text-[11.5px] font-medium text-[#eef4ea] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
                         {item.title}
@@ -1406,77 +1373,78 @@ export function MediaTreeGallery({
             <div className="h-[340px] w-full" aria-hidden="true" />
           )
         ) : (
-          /* COMPACT MASONRY VIEW (Zero forced boxes, every photo keeps its exact natural ratio) */
           <div className="columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
-            {items.map((item, idx) => (
-              <figure
-                key={item.fileId}
-                data-hover-sound="true"
-                className="group break-inside-avoid"
-              >
-                <button
-                  type="button"
-                  onClick={() => setLightboxIdx(idx)}
-                  aria-label={`Maximize ${item.title}`}
-                  className="relative block w-full cursor-pointer overflow-hidden rounded-[8px] border border-[#4a6540]/45 bg-[#0d120d] shadow-[0_14px_28px_-12px_rgba(0,0,0,0.8)] transition-all duration-300 hover:border-[#8dbb71]"
+            {items.map((item, idx) => {
+              const dateLabel = getDisplayDate(item);
+              return (
+                <figure
+                  key={item.fileId}
+                  data-hover-sound="true"
+                  className="group break-inside-avoid"
                 >
-                  {item.isVideo ? (
-                    <div className="relative">
-                      <video
-                        src={item.url}
-                        muted
-                        loop
-                        playsInline
-                        preload="metadata"
-                        onLoadedMetadata={(e) =>
+                  <button
+                    type="button"
+                    onClick={() => setLightboxIdx(idx)}
+                    aria-label={`Maximize ${item.title}`}
+                    className="relative block w-full cursor-pointer overflow-hidden rounded-[8px] border border-[#4a6540]/45 bg-[#0d120d] shadow-[0_14px_28px_-12px_rgba(0,0,0,0.8)] transition-all duration-300 hover:border-[#8dbb71]"
+                  >
+                    {item.isVideo ? (
+                      <div className="relative">
+                        <video
+                          src={item.url}
+                          muted
+                          loop
+                          playsInline
+                          preload="metadata"
+                          onLoadedMetadata={(e) =>
+                            recordNaturalRatio(
+                              item.fileId,
+                              e.currentTarget.videoWidth,
+                              e.currentTarget.videoHeight
+                            )
+                          }
+                          className="block h-auto w-full object-contain"
+                        />
+                        <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
+                          <Film className="h-3 w-3 text-[#7eb366]" />
+                          Clip
+                        </span>
+                      </div>
+                    ) : (
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={item.thumbUrl}
+                        alt={item.title}
+                        width={item.width || undefined}
+                        height={item.height || undefined}
+                        loading="lazy"
+                        decoding="async"
+                        onLoad={(e) =>
                           recordNaturalRatio(
                             item.fileId,
-                            e.currentTarget.videoWidth,
-                            e.currentTarget.videoHeight
+                            e.currentTarget.naturalWidth,
+                            e.currentTarget.naturalHeight
                           )
                         }
-                        className="block h-auto w-full object-contain"
+                        className="block h-auto w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
                       />
-                      <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
-                        <Film className="h-3 w-3 text-[#7eb366]" />
-                        Clip
-                      </span>
-                    </div>
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={item.thumbUrl}
-                      alt={item.title}
-                      width={item.width || undefined}
-                      height={item.height || undefined}
-                      loading="lazy"
-                      decoding="async"
-                      onLoad={(e) =>
-                        recordNaturalRatio(
-                          item.fileId,
-                          e.currentTarget.naturalWidth,
-                          e.currentTarget.naturalHeight
-                        )
-                      }
-                      className="block h-auto w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
-                    />
-                  )}
-                </button>
-                <figcaption className="mt-2 flex items-center justify-between gap-2 px-1">
-                  <span className="truncate text-[12px] font-medium text-[var(--ink-muted)] group-hover:text-[var(--ink)]">
-                    {item.title}
-                  </span>
-                  <span className="text-[10.5px] text-[var(--ink-faint)]">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                </figcaption>
-              </figure>
-            ))}
+                    )}
+                  </button>
+                  <figcaption className="mt-2 flex items-center justify-between gap-2 px-1">
+                    <span className="truncate text-[12px] font-medium text-[var(--ink-muted)] group-hover:text-[var(--ink)]">
+                      {item.title}
+                    </span>
+                    <span className="text-[10.5px] text-[var(--ink-faint)]">
+                      {dateLabel || String(idx + 1).padStart(2, "0")}
+                    </span>
+                  </figcaption>
+                </figure>
+              );
+            })}
           </div>
         )}
       </div>
 
-      {/* Fullscreen Maximize Lightbox */}
       {activeItem && lightboxIdx !== null && (
         <div
           role="dialog"
@@ -1550,6 +1518,7 @@ export function MediaTreeGallery({
               {String(lightboxIdx + 1).padStart(2, "0")} /{" "}
               {String(items.length).padStart(2, "0")}
             </span>
+            {activeDate && <span>{activeDate}</span>}
             {activeItem.width && activeItem.height && (
               <span>
                 {activeItem.width} × {activeItem.height}

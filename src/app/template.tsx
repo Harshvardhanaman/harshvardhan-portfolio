@@ -19,6 +19,12 @@ const ROUTE_TITLES: Record<string, string> = {
   "/upload": "MEDIA VAULT",
 };
 
+function resolveShutterTitle(pathname: string): string {
+  if (ROUTE_TITLES[pathname]) return ROUTE_TITLES[pathname];
+  if (pathname.startsWith("/blog/")) return "DISPATCH";
+  return "OPENING";
+}
+
 let appBooted = false;
 
 export default function Template({ children }: { children: React.ReactNode }) {
@@ -43,7 +49,7 @@ export default function Template({ children }: { children: React.ReactNode }) {
     const raf1 = requestAnimationFrame(() => {
       if (shouldPlayShutter) {
         soundEngine.playReelTick();
-        setShutterTitle(ROUTE_TITLES[pathname] ?? "OPENING");
+        setShutterTitle(resolveShutterTitle(pathname));
         setShowShutter(true);
       }
 
@@ -151,10 +157,10 @@ export default function Template({ children }: { children: React.ReactNode }) {
         <div
           ref={shutterRef}
           aria-hidden="true"
-          className="pointer-events-none fixed inset-0 z-[80] flex flex-col items-center justify-center bg-[#000000]"
+          className="pointer-events-none fixed inset-0 z-80 flex flex-col items-center justify-center bg-black"
         >
           <div className="overflow-hidden py-1">
-            <div className="font-name flex flex-nowrap items-center justify-center whitespace-nowrap px-4 text-center text-[clamp(2.35rem,7.2vw,5.6rem)] uppercase tracking-[0.12em] text-[#ffffff]">
+            <div className="font-name flex flex-nowrap items-center justify-center whitespace-nowrap px-4 text-center text-[clamp(2.35rem,7.2vw,5.6rem)] uppercase tracking-[0.12em] text-white">
               {Array.from(shutterTitle).map((ch, idx) => (
                 <span key={`${ch}-${idx}`} className="shutter-char inline-block will-change-transform">
                   {ch === " " ? "\u00A0" : ch}
@@ -162,10 +168,10 @@ export default function Template({ children }: { children: React.ReactNode }) {
               ))}
             </div>
           </div>
-          <div className="mt-4 flex w-36 items-center gap-3 text-[var(--accent)] opacity-90">
-            <span className="h-[1.5px] flex-1 bg-gradient-to-r from-transparent to-[var(--accent)]" />
+          <div className="mt-4 flex w-36 items-center gap-3 text-(--accent) opacity-90">
+            <span className="h-[1.5px] flex-1 bg-linear-to-r from-transparent to-(--accent)" />
             <BladeStar className="h-3 w-3" />
-            <span className="h-[1.5px] flex-1 bg-gradient-to-l from-transparent to-[var(--accent)]" />
+            <span className="h-[1.5px] flex-1 bg-linear-to-l from-transparent to-(--accent)" />
           </div>
         </div>
       )}
