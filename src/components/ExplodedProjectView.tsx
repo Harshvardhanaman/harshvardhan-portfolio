@@ -15,16 +15,20 @@ export function ExplodedProjectView({
   project,
   defaultExploded = false,
 }: ExplodedProjectViewProps) {
-  const [pinned, setPinned] = useState(defaultExploded);
+  const hasLayers = project.layers.length > 0;
+  const baseLayer = project.layers[0] ?? null;
+  const midLayer = project.layers[1] ?? null;
+
+  const [pinned, setPinned] = useState(defaultExploded && hasLayers);
   const articleRef = useRef<HTMLElement | null>(null);
   const stageRef = useRef<HTMLDivElement | null>(null);
 
   const stateRef = useRef({
-    pinned: defaultExploded,
+    pinned: defaultExploded && hasLayers,
     hovered: false,
-    cursorX: 0, // -1 .. 1
-    cursorY: 0, // -1 .. 1
-    curExplode: defaultExploded ? 1 : 0,
+    cursorX: 0,
+    cursorY: 0,
+    curExplode: defaultExploded && hasLayers ? 1 : 0,
     curRx: 0,
     curRy: 0,
     curPx: 0,
@@ -35,7 +39,6 @@ export function ExplodedProjectView({
     stateRef.current.pinned = pinned;
   }, [pinned]);
 
-  // Continuous lightweight rAF loop blending scroll proximity + cursor tracking into smooth CSS vars.
   useEffect(() => {
     const stageEl = stageRef.current;
     const articleEl = articleRef.current;
@@ -54,12 +57,11 @@ export function ExplodedProjectView({
       const rect = articleEl.getBoundingClientRect();
       const vh = window.innerHeight || 900;
 
-      // Subtle scroll-linked separation peaking smoothly when the card passes viewport center.
       const cardCenter = rect.top + rect.height * 0.5;
       const distNorm = Math.abs(cardCenter - vh * 0.5) / (vh * 0.52);
-      const scrollFactor = Math.max(0, 1 - distNorm) * 0.72;
+      const scrollFactor = hasLayers ? Math.max(0, 1 - distNorm) * 0.72 : 0;
 
-      const targetExplode = s.pinned ? 1 : s.hovered ? 1 : scrollFactor;
+      const targetExplode = hasLayers ? (s.pinned ? 1 : s.hovered ? 1 : scrollFactor) : 0;
       const targetRx = s.hovered ? s.cursorX * 5.2 : 0;
       const targetRy = s.hovered ? -s.cursorY * 4.2 : 0;
       const targetPx = s.hovered ? s.cursorX : 0;
@@ -82,7 +84,7 @@ export function ExplodedProjectView({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [pinned]);
+  }, [hasLayers, pinned]);
 
   const handlePointerMove = (event: React.PointerEvent<HTMLElement>) => {
     if (event.pointerType !== "mouse") return;
@@ -120,44 +122,54 @@ export function ExplodedProjectView({
           <h3 className="t-heading text-(--ink)">{project.title}</h3>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setPinned((prev) => !prev)}
-          aria-pressed={pinned}
-          className={`t-label cursor-pointer ${pinned ? "btn-outline-active" : "btn-outline"}`}
-        >
-          {pinned ? (
-            <>
-              <Minimize2 className="h-4 w-4" />
-              <span>Keep Layered</span>
-            </>
-          ) : (
-            <>
-              <Layers className="h-4 w-4 text-(--accent)" />
-              <span>Pin Unlayered</span>
-            </>
-          )}
-        </button>
+        {hasLayers && (
+          <button
+            type="button"
+            onClick={() => setPinned((prev) => !prev)}
+            aria-pressed={pinned}
+            className={`t-label cursor-pointer ${pinned ? "btn-outline-active" : "btn-outline"}`}
+          >
+            {pinned ? (
+              <>
+                <Minimize2 className="h-4 w-4" />
+                <span>Keep Layered</span>
+              </>
+            ) : (
+              <>
+                <Layers className="h-4 w-4 text-(--accent)" />
+                <span>Pin Unlayered</span>
+              </>
+            )}
+          </button>
+        )}
       </div>
 
-      {/* Cursor & Scroll-Driven Exploded Stage (Layered <-> Unlayered) */}
-      <div ref={stageRef} className="explode-stage my-8">
-        {/* Base Layer: Foundation */}
-        <div className="explode-plane explode-base plate-muted flex flex-col justify-center rounded-lg p-6">
-          <p className="t-label text-(--accent)">{project.layers[0].stage}</p>
-          <h4 className="t-heading mt-2 line-clamp-1 text-(--ink)">{project.layers[0].title}</h4>
-          <p className="t-body mt-2 line-clamp-2 text-(--ink-muted)">{project.layers[0].detail}</p>
-        </div>
+      {/* Cursor & Scroll-Driven Stage */}
+      <div
+        ref={stageRef}
+        className={`explode-stage my-8 ${hasLayers ? "" : "explode-stage-solo"}`}
+      >
+        {baseLayer && (
+          <div className="explode-plane explode-base plate-muted flex flex-col justify-center rounded-lg p-6">
+            <p className="t-label text-(--accent)">{baseLayer.stage}</p>
+            <h4 className="t-heading mt-2 line-clamp-1 text-(--ink)">{baseLayer.title}</h4>
+            <p className="t-body mt-2 line-clamp-2 text-(--ink-muted)">{baseLayer.detail}</p>
+          </div>
+        )}
 
-        {/* Middle Layer: Core Experience */}
-        <div className="explode-plane explode-mid plate-elevated flex flex-col justify-center rounded-lg p-6">
-          <p className="t-label text-(--accent)">{project.layers[1].stage}</p>
-          <h4 className="t-heading mt-2 line-clamp-1 text-(--ink)">{project.layers[1].title}</h4>
-          <p className="t-body mt-2 line-clamp-2 text-(--ink-muted)">{project.layers[1].detail}</p>
-        </div>
+        {midLayer && (
+          <div className="explode-plane explode-mid plate-elevated flex flex-col justify-center rounded-lg p-6">
+            <p className="t-label text-(--accent)">{midLayer.stage}</p>
+            <h4 className="t-heading mt-2 line-clamp-1 text-(--ink)">{midLayer.title}</h4>
+            <p className="t-body mt-2 line-clamp-2 text-(--ink-muted)">{midLayer.detail}</p>
+          </div>
+        )}
 
-        {/* Top Focal Layer: Real Visual Frame */}
-        <div className="explode-plane explode-top plate-elevated overflow-hidden rounded-lg p-2">
+        <div
+          className={`explode-plane explode-top plate-elevated overflow-hidden rounded-lg p-2 ${
+            hasLayers ? "" : "explode-top-solo"
+          }`}
+        >
           <div className="overflow-hidden rounded border border-(--line)">
             <CinemaPhoto
               src={project.image}
@@ -169,28 +181,39 @@ export function ExplodedProjectView({
         </div>
       </div>
 
-      {/* Footer Description + Action */}
+      {/* Footer: Renders ONLY links that actually exist */}
       <div className="flex flex-col justify-between gap-6 border-t border-(--line) pt-6 md:flex-row md:items-end">
         <div className="max-w-xl space-y-2">
-          <p className="t-label text-(--accent)">{project.focus}</p>
+          {project.focus && <p className="t-label text-(--accent)">{project.focus}</p>}
           <p className="t-body text-(--ink-muted)">{project.summary}</p>
         </div>
 
-        {project.external ? (
-          <a
-            href={project.href}
-            target="_blank"
-            rel="noreferrer"
-            className="editorial-cta t-label shrink-0"
-          >
-            <span>{project.cta}</span>
-            <ArrowUpRight className="h-4 w-4" />
-          </a>
-        ) : (
-          <Link href={project.href} className="editorial-cta t-label shrink-0">
-            <span>{project.cta}</span>
-            <ArrowUpRight className="h-4 w-4" />
-          </Link>
+        {project.links.length > 0 && (
+          <div className="flex flex-wrap items-center gap-6">
+            {project.links.map((link) =>
+              link.external ? (
+                <a
+                  key={`${project.slug}-${link.label}`}
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="editorial-cta t-label shrink-0"
+                >
+                  <span>{link.label}</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </a>
+              ) : (
+                <Link
+                  key={`${project.slug}-${link.label}`}
+                  href={link.href}
+                  className="editorial-cta t-label shrink-0"
+                >
+                  <span>{link.label}</span>
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              )
+            )}
+          </div>
         )}
       </div>
     </article>

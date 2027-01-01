@@ -4,6 +4,12 @@ export interface ProjectLayer {
   detail: string;
 }
 
+export interface ProjectLink {
+  label: string;
+  href: string;
+  external: boolean;
+}
+
 export interface ProjectItem {
   numeral: string;
   slug: string;
@@ -12,11 +18,9 @@ export interface ProjectItem {
   focus: string;
   summary: string;
   image: string;
-  href: string;
-  external: boolean;
-  cta: string;
   status: "Live" | "In Progress" | "Upcoming";
-  layers: readonly [ProjectLayer, ProjectLayer];
+  layers: readonly ProjectLayer[];
+  links: readonly ProjectLink[];
 }
 
 export const FLAGSHIP_PROJECTS: readonly ProjectItem[] = [
@@ -29,9 +33,6 @@ export const FLAGSHIP_PROJECTS: readonly ProjectItem[] = [
     summary:
       "A student living platform bringing verified stays, daily dining, study libraries, courses, and local services together across two mobile apps, a website, and a partner dashboard.",
     image: "/images/project-dsp.jpg",
-    href: "https://digitalstudentpath.com",
-    external: true,
-    cta: "Visit Platform",
     status: "Live",
     layers: [
       {
@@ -45,6 +46,13 @@ export const FLAGSHIP_PROJECTS: readonly ProjectItem[] = [
         detail: "Integrated checkout flows powering accommodation discovery and service requests.",
       },
     ],
+    links: [
+      {
+        label: "Visit Platform",
+        href: "https://digitalstudentpath.com",
+        external: true,
+      },
+    ],
   },
   {
     numeral: "II",
@@ -55,9 +63,6 @@ export const FLAGSHIP_PROJECTS: readonly ProjectItem[] = [
     summary:
       "A personal voice assistant that represents my work naturally, remembers curated updates from my private library, keeps personal notes separated by trust level, and replies aloud.",
     image: "/images/project-harvish.jpg",
-    href: "https://harvish.onrender.com",
-    external: true,
-    cta: "Meet Harvish",
     status: "Live",
     layers: [
       {
@@ -71,6 +76,13 @@ export const FLAGSHIP_PROJECTS: readonly ProjectItem[] = [
         detail: "Instant voice listening, natural spoken replies, and selectable quick or deep thinking.",
       },
     ],
+    links: [
+      {
+        label: "Meet Harvish",
+        href: "https://harvish.onrender.com",
+        external: true,
+      },
+    ],
   },
   {
     numeral: "III",
@@ -79,22 +91,26 @@ export const FLAGSHIP_PROJECTS: readonly ProjectItem[] = [
     role: "Design & Engineering",
     focus: "Editorial Motion & Living Archives",
     summary:
-      "A low-key photographic portfolio combining layered frosted glass, a hanging mood cord, scroll-driven depth, an interactive living photo tree, and direct live updates.",
+      "A low-key photographic portfolio combining a hanging mood cord, scroll-driven camera depth, adaptive natural-ratio galleries, and live updates managed privately.",
     image: "/images/project-portfolio.jpg",
-    href: "/projects",
-    external: false,
-    cta: "View Selected Work",
     status: "In Progress",
     layers: [
       {
         stage: "Foundation",
-        title: "Adaptive Media Canopy",
-        detail: "Photos hang in their exact natural proportions while growing seamlessly as new stories arrive.",
+        title: "Adaptive Photo Archive",
+        detail: "Photographs render in their exact natural proportions with no cropping or empty slots.",
       },
       {
         stage: "Core Experience",
-        title: "Optical Depth & Atmosphere",
-        detail: "Low-key directional lighting, layered glass planes, and scroll-linked camera motion.",
+        title: "Camera Depth & Atmosphere",
+        detail: "Directional lighting, royal matte palettes, and smooth scroll-linked camera motion.",
+      },
+    ],
+    links: [
+      {
+        label: "View Selected Work",
+        href: "/projects",
+        external: false,
       },
     ],
   },
@@ -110,22 +126,9 @@ export const EXTRA_PROJECTS: readonly ProjectItem[] = [
     summary:
       "A dedicated mobile product designed to streamline customer service requests and day-to-day operational updates.",
     image: "/images/project-techsolution.jpg",
-    href: "/projects",
-    external: false,
-    cta: "In Progress",
     status: "In Progress",
-    layers: [
-      {
-        stage: "Foundation",
-        title: "Real-Time Service Records",
-        detail: "Structured request tracking and cloud notifications for responsive updates.",
-      },
-      {
-        stage: "Core Experience",
-        title: "Clean Customer Workflow",
-        detail: "Built for clarity on everyday mobile screens.",
-      },
-    ],
+    layers: [],
+    links: [],
   },
   {
     numeral: "V",
@@ -136,22 +139,9 @@ export const EXTRA_PROJECTS: readonly ProjectItem[] = [
     summary:
       "A space reserved for focused assistants currently being prototyped to handle practical everyday workflows.",
     image: "/images/project-agents.jpg",
-    href: "/projects",
-    external: false,
-    cta: "Upcoming",
     status: "Upcoming",
-    layers: [
-      {
-        stage: "Foundation",
-        title: "Scoped Permissions",
-        detail: "Explicit boundaries around every task an assistant is allowed to perform.",
-      },
-      {
-        stage: "Core Experience",
-        title: "Natural Interactions",
-        detail: "Fast, calm responses built for practical daily use.",
-      },
-    ],
+    layers: [],
+    links: [],
   },
 ] as const;
 
@@ -160,13 +150,13 @@ export const SITE_CHAPTERS = [
     numeral: "I",
     title: "Selected Work",
     href: "/projects",
-    detail: "Explore flagship builds in both assembled and exploded layered views.",
+    detail: "Explore flagship builds, layered overviews, and published write-ups.",
   },
   {
     numeral: "II",
     title: "Campus Life",
     href: "/campus",
-    detail: "Moments from IIT Patna arranged organically across a living canopy.",
+    detail: "Moments from IIT Patna presented in their original proportions.",
   },
   {
     numeral: "III",

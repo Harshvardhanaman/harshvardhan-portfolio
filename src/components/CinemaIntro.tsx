@@ -4,8 +4,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import { CinemaPhoto } from "@/components/CinemaPhoto";
 
-const NAME_CHARS = Array.from("HARSHVARDHAN AMAN");
-const PORTFOLIO_CHARS = Array.from("PORTFOLIO");
+const NAME_CHARS = Array.from("Harshvardhan Aman");
+const PORTFOLIO_CHARS = Array.from("Portfolio");
 
 let introPlayedThisLoad = false;
 
@@ -74,7 +74,7 @@ export function CinemaIntro({
         });
 
         gsap.set(".intro-line", { scaleX: 0, opacity: 0 });
-        gsap.set(".intro-portrait-stage", { opacity: 0, y: 24, scale: 1.04 });
+        gsap.set(".intro-portrait-stage", { opacity: 0, x: 24, scale: 1.05 });
         gsap.set(root, { opacity: 1 });
 
         const tl = gsap.timeline({ onComplete: finishIntro });
@@ -94,7 +94,7 @@ export function CinemaIntro({
 
         tl.to(
           ".intro-portrait-stage",
-          { opacity: 0.9, y: 0, scale: 1, duration: 0.72, ease: "power3.out" },
+          { opacity: 0.92, x: 0, scale: 1, duration: 0.78, ease: "power3.out" },
           0.88
         );
 
@@ -110,22 +110,22 @@ export function CinemaIntro({
             transformPerspective: 900,
             transformOrigin: "50% 100%",
           },
-          1.82
+          1.86
         );
 
         tl.to(
           portChars,
           { yPercent: 0, rotateX: 0, opacity: 1, duration: 0.48, stagger: 0.03, ease: "expo.out" },
-          1.98
+          2.02
         );
 
         tl.to(
           ".intro-center-lock",
-          { opacity: 0, y: -16, duration: 0.38, ease: "power2.in" },
-          2.88
+          { opacity: 0, y: -14, duration: 0.36, ease: "power2.in" },
+          2.92
         );
 
-        tl.to(root, { opacity: 0, duration: 0.48, ease: "power2.out" }, 2.98);
+        tl.to(root, { opacity: 0, duration: 0.48, ease: "power2.out" }, 3.0);
       }, root);
     });
 
@@ -149,16 +149,17 @@ export function CinemaIntro({
     <div
       ref={rootRef}
       role="presentation"
-      className="fixed inset-0 z-90 flex items-center justify-center overflow-hidden bg-(--bg)"
+      className="fixed inset-0 z-90 flex flex-col justify-center overflow-hidden bg-(--bg)"
     >
-      <div className="intro-portrait-stage pointer-events-none absolute inset-x-0 bottom-0 flex h-[86svh] items-end justify-center pt-16">
+      {/* Right-Side Cutout Portrait (matches resting Hero position) */}
+      <div className="intro-portrait-stage pointer-events-none absolute inset-x-0 bottom-0 flex h-[54svh] items-end justify-center lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:h-full lg:w-[46vw] lg:max-w-[660px] lg:justify-end lg:pr-[4vw] lg:pt-16">
         {portraitReady && (
           <div
             aria-hidden="true"
-            className="portrait-radial-glow pointer-events-none absolute inset-x-0 bottom-0 mx-auto h-[540px] w-[540px] max-w-full"
+            className="portrait-rim-glow pointer-events-none absolute inset-0"
           />
         )}
-        <div className="relative h-full w-full max-w-[600px]">
+        <div className="relative h-full w-full max-w-[540px] lg:h-[88svh] lg:max-w-[620px]">
           <CinemaPhoto
             key={portraitSrc}
             src={portraitSrc}
@@ -167,16 +168,23 @@ export function CinemaIntro({
             priority
             onReadyChange={setPortraitReady}
             className="h-full w-full"
+            imgClassName="lg:object-right-bottom"
           />
         </div>
       </div>
 
-      <div className="intro-center-lock relative z-10 flex w-full max-w-[94vw] flex-col items-center justify-center px-4 text-center">
-        <div className="relative grid w-full place-items-center">
+      {/* Single-Line Name Stage */}
+      <div className="intro-center-lock wrap relative z-10 flex w-full flex-col items-center pb-24 text-center lg:items-start lg:pb-0 lg:text-left">
+        <div className="relative inline-grid place-items-center lg:place-items-start">
           <div className="col-start-1 row-start-1 overflow-hidden py-2">
-            <div className="t-display flex flex-nowrap items-center justify-center whitespace-nowrap text-(--ink)">
+            <div className="t-display flex flex-nowrap items-center justify-center whitespace-nowrap text-(--ink) lg:justify-start">
               {NAME_CHARS.map((ch, idx) => (
-                <span key={`nm-${idx}`} className="intro-name-char inline-block will-change-transform">
+                <span
+                  key={`nm-${idx}`}
+                  className={`intro-name-char inline-block will-change-transform ${
+                    idx > 12 ? "italic text-(--accent)" : ""
+                  }`}
+                >
                   {ch === " " ? "\u00A0" : ch}
                 </span>
               ))}
@@ -184,9 +192,12 @@ export function CinemaIntro({
           </div>
 
           <div className="col-start-1 row-start-1 overflow-hidden py-2">
-            <div className="t-display flex flex-nowrap items-center justify-center whitespace-nowrap italic text-(--accent)">
+            <div className="t-display flex flex-nowrap items-center justify-center whitespace-nowrap italic text-(--accent) lg:justify-start">
               {PORTFOLIO_CHARS.map((ch, idx) => (
-                <span key={`pt-${idx}`} className="intro-port-char inline-block will-change-transform">
+                <span
+                  key={`pt-${idx}`}
+                  className="intro-port-char inline-block will-change-transform"
+                >
                   {ch}
                 </span>
               ))}
@@ -194,7 +205,7 @@ export function CinemaIntro({
           </div>
         </div>
 
-        <div className="intro-line mt-6 h-px w-48 origin-left bg-linear-to-r from-transparent via-(--accent) to-transparent sm:w-64" />
+        <div className="intro-line mt-6 h-px w-48 origin-left bg-linear-to-r from-(--accent) via-(--accent) to-transparent sm:w-64" />
       </div>
 
       <button

@@ -9,7 +9,13 @@ import { CinemaIntro, REPLAY_INTRO_EVENT } from "@/components/CinemaIntro";
 import { CinemaPhoto } from "@/components/CinemaPhoto";
 import { ExplodedProjectView } from "@/components/ExplodedProjectView";
 import { SiteHeader } from "@/components/SiteHeader";
-import { FLAGSHIP_PROJECTS, type ProjectItem, SITE_CHAPTERS } from "@/lib/siteData";
+import {
+  FLAGSHIP_PROJECTS,
+  type ProjectItem,
+  type ProjectLayer,
+  type ProjectLink,
+  SITE_CHAPTERS,
+} from "@/lib/siteData";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -23,10 +29,21 @@ interface CmsProjectDto {
   is_flagship: boolean;
   cover_url: string | null;
   live_url: string | null;
+  github_url?: string | null;
+  linkedin_url?: string | null;
+  social_url?: string | null;
+  social_label?: string | null;
+  case_study_md?: string | null;
+  layer_1_stage?: string | null;
+  layer_1_title?: string | null;
+  layer_1_detail?: string | null;
+  layer_2_stage?: string | null;
+  layer_2_title?: string | null;
+  layer_2_detail?: string | null;
   summary: string;
 }
 
-function isSafeExternalUrl(raw: string | null): raw is string {
+function isSafeExternalUrl(raw: string | null | undefined): raw is string {
   if (!raw) return false;
   try {
     const u = new URL(raw);
@@ -36,14 +53,67 @@ function isSafeExternalUrl(raw: string | null): raw is string {
   }
 }
 
+function buildCmsLayers(p: CmsProjectDto, exactFallback: ProjectItem | undefined): ProjectLayer[] {
+  const custom: ProjectLayer[] = [];
+  if (p.layer_1_title?.trim() && p.layer_1_detail?.trim()) {
+    custom.push({
+      stage: p.layer_1_stage?.trim() || "Foundation",
+      title: p.layer_1_title.trim(),
+      detail: p.layer_1_detail.trim(),
+    });
+  }
+  if (p.layer_2_title?.trim() && p.layer_2_detail?.trim()) {
+    custom.push({
+      stage: p.layer_2_stage?.trim() || "Core Experience",
+      title: p.layer_2_title.trim(),
+      detail: p.layer_2_detail.trim(),
+    });
+  }
+  if (custom.length > 0) return custom;
+  return exactFallback ? [...exactFallback.layers] : [];
+}
+
+function buildCmsLinks(p: CmsProjectDto): ProjectLink[] {
+  const links: ProjectLink[] = [];
+  if (isSafeExternalUrl(p.live_url)) {
+    links.push({ label: "Visit Live", href: p.live_url, external: true });
+  }
+  if (isSafeExternalUrl(p.github_url)) {
+    links.push({ label: "GitHub", href: p.github_url, external: true });
+  }
+  if (isSafeExternalUrl(p.linkedin_url)) {
+    links.push({ label: "LinkedIn", href: p.linkedin_url, external: true });
+  }
+  if (isSafeExternalUrl(p.social_url)) {
+    links.push({
+      label: p.social_label?.trim() || "Featured Post",
+      href: p.social_url,
+      external: true,
+    });
+  }
+  if (p.case_study_md?.trim()) {
+    links.push({ label: "Read Overview", href: `/projects/${p.slug}`, external: false });
+  }
+  return links;
+}
+
 export function HomeCinema() {
   const heroRef = useRef<HTMLElement | null>(null);
+  const portraitRigRef = useRef<HTMLDivElement | null>(null);
+  const rimGlowRef = useRef<HTMLDivElement | null>(null);
   const [flagshipProjects, setFlagshipProjects] = useState<readonly ProjectItem[]>(
     FLAGSHIP_PROJECTS
   );
   const [portraitSrc, setPortraitSrc] = useState("/images/harsh-portrait.png");
   const [portraitReady, setPortraitReady] = useState(false);
   const [showFloatingHarvish, setShowFloatingHarvish] = useState(false);
+
+  const camRef = useRef({
+    tx: 0,
+    ty: 0,
+    cx: 0,
+    cy: 0,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -58,25 +128,22 @@ export function HomeCinema() {
         const source = flagged.length > 0 ? flagged : data.items.slice(0, 3);
 
         const mapped: ProjectItem[] = source.map((p) => {
-          const validLive = isSafeExternalUrl(p.live_url);
           const validStatus: ProjectItem["status"] =
             p.status === "In Progress" || p.status === "Upcoming" ? p.status : "Live";
-          const fallbackMatch =
-            FLAGSHIP_PROJECTS.find((fp) => fp.slug === p.slug) ?? FLAGSHIP_PROJECTS[0];
+          // Only reuse starter layers on an exact slug match — never borrow another project's copy.
+          const exactFallback = FLAGSHIP_PROJECTS.find((fp) => fp.slug === p.slug);
 
           return {
-            numeral: p.roman || fallbackMatch.numeral,
+            numeral: p.roman || exactFallback?.numeral || "I",
             slug: p.slug,
             title: p.title,
             role: p.role,
             focus: p.stack,
             summary: p.summary,
             image: p.cover_url || `/images/project-${p.slug}.jpg`,
-            href: validLive ? (p.live_url as string) : "/projects",
-            external: validLive,
-            cta: validLive ? "Visit Live" : "Explore Work",
             status: validStatus,
-            layers: fallbackMatch.layers,
+            layers: buildCmsLayers(p, exactFallback),
+            links: buildCmsLinks(p),
           };
         });
 
@@ -85,7 +152,7 @@ export function HomeCinema() {
           window.setTimeout(() => ScrollTrigger.refresh(), 120);
         }
       } catch {
-        // Keep defaults quietly.
+        // Keep starter defaults silently if CMS is temporarily offline.
       }
     }
     loadLiveProjects();
@@ -127,7 +194,40 @@ export function HomeCinema() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Scroll Camera depth separation on the full-bleed Hero.
+  // Cursor-driven camera pan, subtle 3D tilt, and directional rim-light tracking for the portrait.
+  useEffect(() => {
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReduced) return;
+
+    let rafId = 0;
+
+    const tick = () => {
+      const c = camRef.current;
+      c.cx += (c.tx - c.cx) * 0.065;
+      c.cy += (c.ty - c.cy) * 0.065;
+
+      const rig = portraitRigRef.current;
+      if (rig) {
+        rig.style.setProperty("--cam-x", c.cx.toFixed(4));
+        rig.style.setProperty("--cam-y", c.cy.toFixed(4));
+        rig.style.setProperty("--cam-rot-y", (c.cx * 4.5).toFixed(3));
+        rig.style.setProperty("--cam-rot-x", (-c.cy * 3.2).toFixed(3));
+      }
+
+      const rim = rimGlowRef.current;
+      if (rim) {
+        rim.style.setProperty("--cam-x", c.cx.toFixed(4));
+        rim.style.setProperty("--cam-y", c.cy.toFixed(4));
+      }
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, []);
+
+  // Scroll camera dolly & parallax separating the right-side portrait from the single-line title.
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
@@ -142,9 +242,8 @@ export function HomeCinema() {
       raf2 = requestAnimationFrame(() => {
         ctx = gsap.context(() => {
           gsap.to(".hero-type-plane", {
-            yPercent: 24,
-            scale: 0.94,
-            opacity: 0.28,
+            yPercent: -14,
+            opacity: 0.24,
             ease: "none",
             scrollTrigger: {
               trigger: heroEl,
@@ -154,9 +253,10 @@ export function HomeCinema() {
             },
           });
 
-          gsap.to(".hero-subject-plane", {
-            yPercent: 8,
-            scale: 1.03,
+          gsap.to(".hero-portrait-scroll", {
+            yPercent: 10,
+            xPercent: 4,
+            scale: 1.1,
             ease: "none",
             scrollTrigger: {
               trigger: heroEl,
@@ -176,54 +276,79 @@ export function HomeCinema() {
     };
   }, []);
 
+  const handleHeroPointerMove = (event: React.PointerEvent<HTMLElement>) => {
+    if (event.pointerType !== "mouse") return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    camRef.current.tx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+    camRef.current.ty = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+  };
+
+  const handleHeroPointerLeave = () => {
+    camRef.current.tx = 0;
+    camRef.current.ty = 0;
+  };
+
   return (
     <div className="relative z-10 min-h-screen w-full overflow-x-clip">
       <CinemaIntro portraitSrc={portraitSrc} />
       <SiteHeader activeRoute="/" />
 
-      {/* ACT I — FULL-BLEED LOW-KEY HERO (Over Gotham Starfield / Clouds) */}
+      {/* ACT I — FULL-BLEED LOW-KEY HERO: Single-Line Name Left + Animated Camera Portrait Right */}
       <section
         id="act-hero"
         ref={heroRef}
-        className="relative isolate flex min-h-svh w-full flex-col items-center justify-end overflow-hidden"
+        onPointerMove={handleHeroPointerMove}
+        onPointerLeave={handleHeroPointerLeave}
+        className="relative isolate flex min-h-svh w-full flex-col justify-between overflow-hidden"
       >
-        <div className="hero-lowkey-vignette pointer-events-none absolute inset-0 z-1" aria-hidden="true" />
+        <div
+          className="hero-lowkey-vignette pointer-events-none absolute inset-0 z-1"
+          aria-hidden="true"
+        />
 
-        {/* Monumental Type Sitting INSIDE the Scene Behind the Subject */}
-        <div className="hero-type-plane pointer-events-none absolute inset-x-0 top-[24%] z-2 flex flex-col items-center px-4 text-center sm:top-[22%]">
-          <h1 className="t-display scene-type-behind whitespace-nowrap text-(--ink)">
-            Harshvardhan
-          </h1>
-          <p className="t-display scene-type-behind italic text-(--accent)">
-            Aman
-          </p>
-        </div>
-
-        {/* Crisp Backlight Only When Real Portrait Loads */}
-        {portraitReady && (
-          <div
-            aria-hidden="true"
-            className="portrait-radial-glow pointer-events-none absolute inset-x-0 bottom-0 z-3 mx-auto h-[540px] w-[540px] max-w-full"
-          />
-        )}
-
-        <div className="hero-subject-plane pointer-events-none absolute inset-x-0 bottom-0 z-4 flex h-[86svh] items-end justify-center pt-16">
-          <div className="relative h-full w-full max-w-[640px]">
-            <CinemaPhoto
-              key={portraitSrc}
-              src={portraitSrc}
-              alt="Portrait of Harshvardhan Aman"
-              variant="cutout"
-              priority
-              onReadyChange={setPortraitReady}
-              className="h-full w-full"
+        {/* Right-Side Portrait Stage with Scroll Dolly + Pointer 3D Camera + Breathing */}
+        <div className="hero-portrait-scroll portrait-camera-stage pointer-events-none absolute inset-x-0 bottom-0 z-4 flex h-[54svh] items-end justify-center lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:h-full lg:w-[46vw] lg:max-w-[660px] lg:justify-end lg:pr-[4vw] lg:pt-16">
+          {portraitReady && (
+            <div
+              ref={rimGlowRef}
+              aria-hidden="true"
+              className="portrait-rim-glow pointer-events-none absolute inset-0"
             />
+          )}
+
+          <div
+            ref={portraitRigRef}
+            className="portrait-camera-rig relative h-full w-full max-w-[540px] lg:h-[88svh] lg:max-w-[620px]"
+          >
+            <div className="portrait-breathe h-full w-full">
+              <CinemaPhoto
+                key={portraitSrc}
+                src={portraitSrc}
+                alt="Harshvardhan Aman"
+                variant="cutout"
+                priority
+                onReadyChange={setPortraitReady}
+                className="h-full w-full"
+                imgClassName="lg:object-right-bottom"
+              />
+            </div>
           </div>
         </div>
 
+        {/* Single-Line Headline Anchored Left on Desktop / Above Portrait on Mobile */}
+        <div className="hero-type-plane wrap relative z-6 flex flex-1 flex-col items-center justify-center pt-24 pb-44 text-center lg:items-start lg:justify-center lg:pt-20 lg:pb-0 lg:text-left">
+          <h1 className="t-display scene-type-behind whitespace-nowrap text-(--ink)">
+            Harshvardhan{" "}
+            <span className="italic text-(--accent)">Aman</span>
+          </h1>
+          <div className="mt-6 h-px w-40 bg-linear-to-r from-(--accent) to-transparent lg:w-56" />
+        </div>
+
+        {/* Bottom Scrim + Quiet Cue */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 z-5 h-[36svh] bg-linear-to-t from-(--bg) via-(--bg)/55 to-transparent"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-5 h-[32svh] bg-linear-to-t from-(--bg) via-(--bg)/50 to-transparent"
         />
 
         <div className="wrap relative z-10 flex w-full items-center justify-between gap-4 pb-8">
@@ -234,8 +359,11 @@ export function HomeCinema() {
         </div>
       </section>
 
-      {/* ACT II — SELECTED WORK WITH CURSOR & SCROLL EXPLODED VIEW */}
-      <section id="act-work" className="relative z-20 border-t border-(--line) bg-(--bg)/90 py-24 sm:py-32">
+      {/* ACT II — SELECTED WORK */}
+      <section
+        id="act-work"
+        className="relative z-20 border-t border-(--line) bg-(--bg)/90 py-24 sm:py-32"
+      >
         <div className="wrap space-y-12">
           <div className="flex flex-wrap items-end justify-between gap-6" data-cam="mid">
             <div className="space-y-4">
@@ -263,8 +391,11 @@ export function HomeCinema() {
         </div>
       </section>
 
-      {/* ACT III — CLEAN MATTE CHAPTER DIRECTORY */}
-      <section id="act-chapters" className="relative z-20 border-t border-(--line) bg-(--bg) py-24 sm:py-32">
+      {/* ACT III — CHAPTER DIRECTORY */}
+      <section
+        id="act-chapters"
+        className="relative z-20 border-t border-(--line) bg-(--bg) py-24 sm:py-32"
+      >
         <div className="wrap space-y-12">
           <div className="max-w-2xl space-y-4" data-cam="mid">
             <p className="t-label text-(--accent)">Archive</p>

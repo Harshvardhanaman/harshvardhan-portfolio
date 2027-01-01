@@ -22,8 +22,13 @@ html[data-mood="gotham"] {
   --cord: #939ba8;
   --cord-bead: #d4af37;
   --canvas-gradient: linear-gradient(180deg, #030408 0%, #070a12 45%, #0b0f18 100%);
-  --portrait-halo: rgba(212, 175, 55, 0.18);
-  --hero-vignette: linear-gradient(180deg, rgba(4, 6, 10, 0.12) 0%, rgba(4, 6, 10, 0.0) 40%, rgba(4, 6, 10, 0.85) 100%);
+  --portrait-halo: rgba(212, 175, 55, 0.22);
+  --hero-vignette: linear-gradient(
+    180deg,
+    rgba(4, 6, 10, 0.12) 0%,
+    rgba(4, 6, 10, 0) 40%,
+    rgba(4, 6, 10, 0.85) 100%
+  );
 }
 
 /* MOOD 2: Royal Plum & Gold — Bold Imperial Aubergine & Burnished Gold */
@@ -43,8 +48,13 @@ html[data-mood="plum"] {
   --cord: #b8a3c9;
   --cord-bead: #e2b954;
   --canvas-gradient: linear-gradient(180deg, #0e0814 0%, #180e22 52%, #110a18 100%);
-  --portrait-halo: rgba(226, 185, 84, 0.2);
-  --hero-vignette: linear-gradient(180deg, rgba(16, 9, 22, 0.12) 0%, rgba(16, 9, 22, 0.0) 40%, rgba(16, 9, 22, 0.86) 100%);
+  --portrait-halo: rgba(226, 185, 84, 0.24);
+  --hero-vignette: linear-gradient(
+    180deg,
+    rgba(16, 9, 22, 0.12) 0%,
+    rgba(16, 9, 22, 0) 40%,
+    rgba(16, 9, 22, 0.86) 100%
+  );
 }
 
 /* MOOD 3: Sovereign Emerald & Coral — Deep Royal Forest Green, Cream & Bold Coral */
@@ -64,15 +74,21 @@ html[data-mood="forest"] {
   --cord: #c6d0c0;
   --cord-bead: #ee765f;
   --canvas-gradient: linear-gradient(180deg, #06150f 0%, #0b2319 52%, #081c14 100%);
-  --portrait-halo: rgba(238, 118, 95, 0.16);
-  --hero-vignette: linear-gradient(180deg, rgba(7, 25, 18, 0.12) 0%, rgba(7, 25, 18, 0.0) 40%, rgba(7, 25, 18, 0.86) 100%);
+  --portrait-halo: rgba(238, 118, 95, 0.2);
+  --hero-vignette: linear-gradient(
+    180deg,
+    rgba(7, 25, 18, 0.12) 0%,
+    rgba(7, 25, 18, 0) 40%,
+    rgba(7, 25, 18, 0.86) 100%
+  );
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
    2. STRICT 4 FONT SIZES & 8-POINT GRID TOKENS
    ────────────────────────────────────────────────────────────────────────── */
 :root {
-  --text-display: clamp(2.5rem, 8.2vw, 6.5rem);
+  /* Calibrated so single-line "Harshvardhan Aman" fits cleanly from 360px to 4K */
+  --text-display: clamp(1.75rem, 5.6vw, 5rem);
   --text-heading: clamp(1.5rem, 2.8vw, 2.25rem);
   --text-body: 1rem;     /* 16px */
   --text-label: 0.75rem; /* 12px */
@@ -107,7 +123,7 @@ html[data-mood="forest"] {
 .t-display {
   font-family: var(--font-display), Georgia, serif;
   font-size: var(--text-display);
-  line-height: 0.96;
+  line-height: 1.02;
   letter-spacing: -0.02em;
   font-weight: 500;
 }
@@ -156,7 +172,7 @@ html[data-mood="forest"] {
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   3. CRISP MATTE ARCHITECTURAL SURFACES (ZERO heavy frosted glass blur)
+   3. CRISP MATTE ARCHITECTURAL SURFACES
    ────────────────────────────────────────────────────────────────────────── */
 .plate {
   background-color: var(--surface);
@@ -175,7 +191,6 @@ html[data-mood="forest"] {
   border: 1px solid var(--line);
 }
 
-/* Clean Top Bar — crisp solid dark tone with bottom hairline */
 .site-header-bar {
   background-color: color-mix(in srgb, var(--bg) 90%, transparent);
   border-bottom: 1px solid var(--line);
@@ -183,28 +198,59 @@ html[data-mood="forest"] {
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   4. HERO LOW-KEY LIGHTING & SUBTLE HOVER AMBIENCE
+   4. HERO LOW-KEY LIGHTING & PORTRAIT CAMERA RIG
    ────────────────────────────────────────────────────────────────────────── */
 .hero-lowkey-vignette {
   background: var(--hero-vignette);
 }
 
-.portrait-radial-glow {
+.portrait-rim-glow {
   background: radial-gradient(
-    circle at 50% 58%,
+    circle at 50% 52%,
     var(--portrait-halo) 0%,
-    transparent 62%
+    rgba(var(--accent-rgb), 0.06) 38%,
+    transparent 68%
   );
+  transform: translate3d(calc(var(--cam-x, 0) * 18px), calc(var(--cam-y, 0) * 14px), 0);
+  will-change: transform;
+}
+
+.portrait-camera-stage {
+  perspective: 1200px;
+}
+
+.portrait-camera-rig {
+  transform-origin: 50% 88%;
+  transform:
+    translate3d(calc(var(--cam-x, 0) * -14px), calc(var(--cam-y, 0) * -8px), 0)
+    rotateX(calc(var(--cam-rot-x, 0) * 1deg))
+    rotateY(calc(var(--cam-rot-y, 0) * 1deg));
+  will-change: transform;
+}
+
+.portrait-breathe {
+  animation: portrait-tripod-drift 12s ease-in-out infinite;
+  transform-origin: 50% 100%;
+  will-change: transform;
+}
+
+@keyframes portrait-tripod-drift {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.022) translate3d(0, -6px, 0);
+  }
 }
 
 .cutout-portrait {
-  mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+  mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 80%, transparent 100%);
   filter: contrast(1.06) brightness(0.95) saturate(0.94);
 }
 
 .scene-type-behind {
-  text-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+  text-shadow: 0 18px 48px rgba(0, 0, 0, 0.78);
   will-change: transform, opacity;
 }
 
@@ -342,7 +388,10 @@ html[data-mood="forest"] {
     height: 400px;
   }
 
-  /* Main visual plate: centered when assembled (explode=0), glides left as it unlayers */
+  .explode-stage-solo {
+    height: 360px;
+  }
+
   .explode-top {
     position: absolute;
     left: 22%;
@@ -359,7 +408,15 @@ html[data-mood="forest"] {
       rotateY(calc(var(--rx, 0) * 1deg));
   }
 
-  /* Mid blueprint layer: tucked peeking behind top plate, glides smoothly right-upper */
+  .explode-top-solo {
+    left: 20%;
+    width: 60%;
+    transform:
+      translate3d(calc(var(--px, 0) * 8px), calc(-50% + var(--py, 0) * 6px), 0)
+      rotateX(calc(var(--ry, 0) * 1deg))
+      rotateY(calc(var(--rx, 0) * 1deg));
+  }
+
   .explode-mid {
     position: absolute;
     left: 30%;
@@ -379,7 +436,6 @@ html[data-mood="forest"] {
       rotateY(calc(var(--rx, 0) * 0.6deg));
   }
 
-  /* Base blueprint layer: tucked deepest behind deck, glides smoothly right-lower */
   .explode-base {
     position: absolute;
     left: 30%;
@@ -400,7 +456,6 @@ html[data-mood="forest"] {
   }
 }
 
-/* Mobile / Tablet clean stacked reveal without overlapping */
 @media (max-width: 1023px) {
   .explode-stage {
     display: flex;
@@ -427,7 +482,7 @@ html[data-mood="forest"] {
 }
 
 /* ──────────────────────────────────────────────────────────────────────────
-   7. LAMP, EQUALIZER, MOBILE DRAWER & BOTANICAL TREE
+   7. LAMP, EQUALIZER & MOBILE DRAWER
    ────────────────────────────────────────────────────────────────────────── */
 .mobile-menu-overlay {
   animation: fade-curtain 0.24s ease-out both;
@@ -470,53 +525,13 @@ html[data-mood="forest"] {
   50% { height: 12px; }
 }
 
-.tree-fruit-pendulum {
-  animation-name: tree-fruit-sway;
-  animation-timing-function: ease-in-out;
-  animation-iteration-count: infinite;
-  will-change: transform;
-  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.tree-fruit-pendulum:hover,
-.tree-fruit-pendulum:focus-within {
-  animation-play-state: paused;
-  transform: rotate(0deg) scale(1.045);
-}
-
-.tree-fruit-pendulum:hover .tree-fruit-caption,
-.tree-fruit-pendulum:focus-within .tree-fruit-caption {
-  opacity: 1;
-}
-
-@keyframes tree-fruit-sway {
-  0%, 100% { transform: rotate(calc(var(--sway-deg, 1.8deg) * -1)); }
-  50% { transform: rotate(var(--sway-deg, 1.8deg)); }
-}
-
-.tree-drifting-leaf {
-  animation-name: tree-leaf-fall;
-  animation-timing-function: linear;
-  animation-iteration-count: infinite;
-  will-change: transform, opacity;
-}
-
-@keyframes tree-leaf-fall {
-  0% { transform: translate3d(0, -24px, 0) rotate(0deg); opacity: 0; }
-  12% { opacity: 0.72; }
-  40% { transform: translate3d(-24px, 34vh, 0) rotate(130deg); }
-  70% { transform: translate3d(24px, 68vh, 0) rotate(255deg); opacity: 0.56; }
-  100% { transform: translate3d(-16px, 105vh, 0) rotate(390deg); opacity: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .eq-bar-1,
   .eq-bar-2,
   .eq-bar-3,
   .mobile-menu-overlay,
   .mobile-nav-link,
-  .tree-fruit-pendulum,
-  .tree-drifting-leaf {
+  .portrait-breathe {
     animation: none;
     opacity: 1;
     transform: none;

@@ -1,7 +1,7 @@
 /**
  * Server-side client for Harvish's public read-only Portfolio CMS APIs.
- * Swapping HARVISH_API_URL later (e.g. to https://api.yourdomain.com) rewires the whole
- * frontend with zero code changes.
+ * Optional fields remain nullable so Phase 4B Admin upgrades plug straight in
+ * without breaking existing responses.
  */
 
 export interface CmsProject {
@@ -16,8 +16,17 @@ export interface CmsProject {
   cover_url: string | null;
   live_url: string | null;
   github_url: string | null;
+  linkedin_url?: string | null;
+  social_url?: string | null;
+  social_label?: string | null;
   summary: string;
   case_study_md: string;
+  layer_1_stage?: string | null;
+  layer_1_title?: string | null;
+  layer_1_detail?: string | null;
+  layer_2_stage?: string | null;
+  layer_2_title?: string | null;
+  layer_2_detail?: string | null;
   sort_order: number;
   is_published: boolean;
   synced_memory_id: string | null;
@@ -104,9 +113,8 @@ export function isSafeHref(url: string | null | undefined): boolean {
 
 async function fetchCmsJson<T>(path: string, timeoutMs = 8000): Promise<T | null> {
   const base = getHarvishApiBase();
-  const url = `${base}${path}`;
   try {
-    const res = await fetch(url, {
+    const res = await fetch(`${base}${path}`, {
       method: "GET",
       headers: { Accept: "application/json" },
       cache: "no-store",
@@ -121,6 +129,10 @@ async function fetchCmsJson<T>(path: string, timeoutMs = 8000): Promise<T | null
 
 export async function fetchCmsProjects(): Promise<CmsProject[] | null> {
   return fetchCmsJson<CmsProject[]>("/api/v1/portfolio/projects");
+}
+
+export async function fetchCmsProjectBySlug(slug: string): Promise<CmsProject | null> {
+  return fetchCmsJson<CmsProject>(`/api/v1/portfolio/projects/${encodeURIComponent(slug)}`);
 }
 
 export async function fetchCmsMedia(folder?: string): Promise<CmsMediaMeta[] | null> {
