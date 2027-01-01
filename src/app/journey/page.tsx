@@ -1,35 +1,27 @@
 import { Suspense } from "react";
 import { SubPageShell } from "@/components/SubPageShell";
-import { BladeStar } from "@/components/BatEmblems";
 import { fetchCmsMilestones } from "@/lib/portfolioCms";
-import { JOURNEY_CHAPTER_SLOTS } from "@/lib/siteData";
+import { JOURNEY_PREVIEW_CHAPTERS } from "@/lib/siteData";
 
 async function JourneyTimeline() {
   const cmsMilestones = await fetchCmsMilestones();
 
   if (cmsMilestones && cmsMilestones.length > 0) {
     return (
-      <div className="border-t border-[var(--line-strong)]">
-        {cmsMilestones.map((item) => (
+      <div className="plate overflow-hidden rounded-xl" data-cam="mid">
+        {cmsMilestones.map((item, idx) => (
           <article
             key={item.id}
-            className="grid grid-cols-1 gap-4 border-b border-[var(--line)] py-9 md:grid-cols-12"
+            className={`grid grid-cols-1 gap-4 p-6 sm:p-8 md:grid-cols-12 ${
+              idx < cmsMilestones.length - 1 ? "border-b border-(--line)" : ""
+            }`}
           >
-            <div className="inline-flex items-center gap-2.5 font-display text-2xl text-[var(--accent)] md:col-span-2">
-              <BladeStar className="h-3.5 w-3.5"/>
-              <span>{item.roman}</span>
+            <div className="space-y-2 md:col-span-3">
+              <span className="t-label block text-(--accent)">{item.roman}</span>
+              <span className="t-label block text-(--ink-muted)">{item.date_label}</span>
             </div>
-            <div className="md:col-span-4">
-              <h2 className="font-display text-3xl uppercase tracking-[0.04em] text-[var(--ink)]">
-                {item.phase}
-              </h2>
-              <p className="mt-1 text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--accent)]">
-                {item.date_label}
-              </p>
-            </div>
-            <p className="text-[15px] leading-relaxed text-[var(--ink-muted)] md:col-span-6">
-              {item.description}
-            </p>
+            <h2 className="t-heading text-(--ink) md:col-span-4">{item.phase}</h2>
+            <p className="t-body text-(--ink-muted) md:col-span-5">{item.description}</p>
           </article>
         ))}
       </div>
@@ -37,41 +29,31 @@ async function JourneyTimeline() {
   }
 
   return (
-    <div className="border-t border-[var(--line-strong)]">
-      {JOURNEY_CHAPTER_SLOTS.map((item) => (
-        <div
-          key={item.roman}
-          data-cine="row"
-          className="grid grid-cols-1 gap-4 border-b border-[var(--line)] py-9 md:grid-cols-12"
+    <div className="plate overflow-hidden rounded-xl" data-cam="mid">
+      {JOURNEY_PREVIEW_CHAPTERS.map((item, idx) => (
+        <article
+          key={item.numeral}
+          className={`grid grid-cols-1 gap-4 p-6 sm:p-8 md:grid-cols-12 ${
+            idx < JOURNEY_PREVIEW_CHAPTERS.length - 1 ? "border-b border-(--line)" : ""
+          }`}
         >
-          <div className="inline-flex items-center gap-2.5 font-display text-2xl text-[var(--accent)] md:col-span-2">
-            <BladeStar className="h-3.5 w-3.5"/>
-            <span>{item.roman}</span>
-          </div>
-          <h2 className="font-display text-3xl uppercase tracking-[0.04em] text-[var(--ink)] md:col-span-4">
-            {item.phase}
-          </h2>
-          <p className="text-[15px] leading-relaxed text-[var(--ink-muted)] md:col-span-6">
-            {item.prompt}
-          </p>
-        </div>
+          <span className="t-label text-(--accent) md:col-span-2">{item.numeral}</span>
+          <h2 className="t-heading text-(--ink) md:col-span-4">{item.phase}</h2>
+          <p className="t-body text-(--ink-muted) md:col-span-6">{item.description}</p>
+        </article>
       ))}
-    </div>
-  );
-}
-
-function JourneySkeleton() {
-  return (
-    <div className="py-12 text-center text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--ink-muted)]">
-      Loading Timeline...
     </div>
   );
 }
 
 export default function JourneyPage() {
   return (
-    <SubPageShell activeRoute="/journey" dossierCode="File 04 · Origin Dossier" subtitle="Chronological milestones pulled live from your Harvish Admin Center—no invented dates. Add your verified chapters anytime inside /admin/portfolio?tab=milestones." title="Journey Timeline">
-      <Suspense fallback={<JourneySkeleton/>}>
+    <SubPageShell activeRoute="/journey" eyebrow="Timeline" subtitle="Key chapters across education, product engineering, and independent systems work." title="Journey">
+      <Suspense
+        fallback={
+          <div className="t-label py-12 text-center text-(--ink-muted)">Loading timeline</div>
+        }
+      >
         <JourneyTimeline/>
       </Suspense>
     </SubPageShell>

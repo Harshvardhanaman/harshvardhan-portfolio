@@ -1,20 +1,10 @@
-import { SubPageShell } from "@/components/SubPageShell";
 import { MediaTreeGallery } from "@/components/MediaTreeGallery";
+import { SubPageShell } from "@/components/SubPageShell";
 
 export default function TravelPage() {
   return (
-    <SubPageShell
-      activeRoute="/travel"
-      dossierCode="File 03 · Expeditions"
-      title="Travel Archive"
-      subtitle="Every travel photograph hangs from its own branch in its exact original proportions—tall, square, or wide—scaling automatically past 20, 50, or 100+ photos with zero blank slots."
-    >
-      <MediaTreeGallery
-        folder="travel"
-        heading="Travel Tree"
-        emptyTitle="No Travel Photos Yet"
-        emptyHint="Upload your travel photos into the travel folder inside /upload and they will hang across this canopy automatically."
-      />
+    <SubPageShell activeRoute="/travel" eyebrow="Places & Moments" subtitle="Frames collected across different cities and landscapes, hanging naturally from a branching canopy." title="Travel">
+      <MediaTreeGallery emptyHint="Travel photographs are being curated and will appear across this canopy shortly." emptyTitle="New Journeys Arriving Soon" folder="travel" heading="Travel Canopy"/>
     </SubPageShell>
   );
 }

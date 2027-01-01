@@ -1,166 +1,207 @@
+export interface ProjectLayer {
+  stage: string;
+  title: string;
+  detail: string;
+}
+
 export interface ProjectItem {
-  roman: string;
+  numeral: string;
   slug: string;
   title: string;
   role: string;
-  stack: string;
+  focus: string;
   summary: string;
   image: string;
   href: string;
   external: boolean;
   cta: string;
   status: "Live" | "In Progress" | "Upcoming";
+  layers: readonly [ProjectLayer, ProjectLayer];
 }
 
 export const FLAGSHIP_PROJECTS: readonly ProjectItem[] = [
   {
-    roman: "I",
+    numeral: "I",
     slug: "digital-student-path",
     title: "Digital Student Path",
     role: "Software Engineer & Co-Founder",
-    stack: "Flutter · Firebase · Razorpay",
+    focus: "Mobile, Web & Payments",
     summary:
-      "Two Play Store apps, a web platform, and an admin panel connecting students with accommodation, mess services, libraries, courses, and peer communities.",
+      "A student living platform bringing verified stays, daily dining, study libraries, courses, and local services together across two mobile apps, a website, and a partner dashboard.",
     image: "/images/project-dsp.jpg",
     href: "https://digitalstudentpath.com",
     external: true,
     cta: "Visit Platform",
     status: "Live",
+    layers: [
+      {
+        stage: "Foundation",
+        title: "Accounts, Maps & Live Listings",
+        detail: "Verified partner onboarding, location discovery, and cloud-synced student profiles.",
+      },
+      {
+        stage: "Core Experience",
+        title: "Bookings & Instant Payments",
+        detail: "Integrated checkout flows powering accommodation discovery and service requests.",
+      },
+    ],
   },
   {
-    roman: "II",
+    numeral: "II",
     slug: "harvish",
     title: "Harvish",
-    role: "Personal RAG AI Representative",
-    stack: "FastAPI · Neon pgvector · Gemini",
+    role: "Creator & Systems Engineer",
+    focus: "Conversational Voice & Private Knowledge",
     summary:
-      "Voice-enabled RAG platform with 4-tier SQL privacy, Google Drive sync, 3-day soft-delete Recycle Bin, neural male speech, and fast/deep Gemini routing.",
+      "A personal voice assistant that represents my work naturally, remembers curated updates from my private library, keeps personal notes separated by trust level, and replies aloud.",
     image: "/images/project-harvish.jpg",
     href: "https://harvish.onrender.com",
     external: true,
-    cta: "Open Harvish",
+    cta: "Meet Harvish",
     status: "Live",
+    layers: [
+      {
+        stage: "Foundation",
+        title: "Separated Trust Tiers",
+        detail: "Every note and document is gated at the database boundary before any answer is written.",
+      },
+      {
+        stage: "Core Experience",
+        title: "Grounded Speech & Speed Modes",
+        detail: "Instant voice listening, natural spoken replies, and selectable quick or deep thinking.",
+      },
+    ],
   },
   {
-    roman: "III",
+    numeral: "III",
     slug: "harshvardhan-portfolio",
-    title: "This Portfolio",
-    role: "Interactive Archive & CMS Shell",
-    stack: "Next.js 16 · GSAP · Lenis · R2",
+    title: "This Showcase",
+    role: "Design & Engineering",
+    focus: "Editorial Motion & Living Archives",
     summary:
-      "Dark-armor editorial site bringing together projects, IIT Patna campus life, travel frames, journal posts, and Harvish with Cloudflare R2 uploads next.",
+      "A low-key photographic portfolio combining layered frosted glass, a hanging mood cord, scroll-driven depth, an interactive living photo tree, and direct live updates.",
     image: "/images/project-portfolio.jpg",
     href: "/projects",
     external: false,
-    cta: "View Arsenal",
+    cta: "View Selected Work",
     status: "In Progress",
+    layers: [
+      {
+        stage: "Foundation",
+        title: "Adaptive Media Canopy",
+        detail: "Photos hang in their exact natural proportions while growing seamlessly as new stories arrive.",
+      },
+      {
+        stage: "Core Experience",
+        title: "Optical Depth & Atmosphere",
+        detail: "Low-key directional lighting, layered glass planes, and scroll-linked camera motion.",
+      },
+    ],
   },
 ] as const;
 
 export const EXTRA_PROJECTS: readonly ProjectItem[] = [
   {
-    roman: "IV",
+    numeral: "IV",
     slug: "tech-solution",
     title: "Tech Solution",
-    role: "Flutter & Firebase Application",
-    stack: "Flutter · Dart · Firebase",
+    role: "Application Engineer",
+    focus: "Service Experience",
     summary:
-      "Customer-facing mobile application built under the TechSolutionSystem workspace. Full case study and screenshots connect through the Phase 3 Admin Center.",
+      "A dedicated mobile product designed to streamline customer service requests and day-to-day operational updates.",
     image: "/images/project-techsolution.jpg",
     href: "/projects",
     external: false,
-    cta: "In Development",
+    cta: "In Progress",
     status: "In Progress",
+    layers: [
+      {
+        stage: "Foundation",
+        title: "Real-Time Service Records",
+        detail: "Structured request tracking and cloud notifications for responsive updates.",
+      },
+      {
+        stage: "Core Experience",
+        title: "Clean Customer Workflow",
+        detail: "Built for clarity on everyday mobile screens.",
+      },
+    ],
   },
   {
-    roman: "V",
-    slug: "upcoming-ai-agents",
-    title: "Next AI Agents",
-    role: "Planned Multi-Agent Systems",
-    stack: "Python · FastAPI · Tool Calling",
+    numeral: "V",
+    slug: "upcoming-agents",
+    title: "Upcoming Assistants",
+    role: "Research & Prototyping",
+    focus: "Applied Automation",
     summary:
-      "Reserved armory slot for upcoming specialized AI agents published directly from the Owner Admin Center as each build ships.",
+      "A space reserved for focused assistants currently being prototyped to handle practical everyday workflows.",
     image: "/images/project-agents.jpg",
     href: "/projects",
     external: false,
-    cta: "Classified",
+    cta: "Upcoming",
     status: "Upcoming",
+    layers: [
+      {
+        stage: "Foundation",
+        title: "Scoped Permissions",
+        detail: "Explicit boundaries around every task an assistant is allowed to perform.",
+      },
+      {
+        stage: "Core Experience",
+        title: "Natural Interactions",
+        detail: "Fast, calm responses built for practical daily use.",
+      },
+    ],
   },
 ] as const;
 
 export const SITE_CHAPTERS = [
   {
-    roman: "I",
-    title: "Projects Arsenal",
+    numeral: "I",
+    title: "Selected Work",
     href: "/projects",
-    detail: "Digital Student Path, Harvish, Tech Solution, and upcoming AI agents.",
-    count: "5 Files",
+    detail: "Explore flagship builds in both assembled and exploded layered views.",
   },
   {
-    roman: "II",
-    title: "IIT Patna Campus",
+    numeral: "II",
+    title: "Campus Life",
     href: "/campus",
-    detail: "Dedicated documentary gallery ready for your ~20 college photos and B-roll clips.",
-    count: "20+ Shots Planned",
+    detail: "Moments from IIT Patna arranged organically across a living canopy.",
   },
   {
-    roman: "III",
-    title: "Travel Expeditions",
+    numeral: "III",
+    title: "Travel",
     href: "/travel",
-    detail: "Location-tagged travel frames, short videos, dates, and field stories.",
-    count: "20+ Shots Planned",
+    detail: "Photographs and short motion clips from places along the way.",
   },
   {
-    roman: "IV",
-    title: "Origin Timeline",
+    numeral: "IV",
+    title: "Journey",
     href: "/journey",
-    detail: "Chronological chapter view awaiting your exact verified dates and milestones.",
-    count: "Timeline Ready",
+    detail: "Education, engineering chapters, and turning points over time.",
   },
   {
-    roman: "V",
-    title: "Field Journal",
+    numeral: "V",
+    title: "Journal",
     href: "/blog",
-    detail: "Engineering notes and essays with direct sync into Harvish RAG.",
-    count: "CMS Phase 3",
+    detail: "Essays and reflections on building products and learning deeply.",
   },
 ] as const;
 
-export const CAMPUS_FRAME_SLOTS = [
-  { num: "01", label: "Main Gate & Arrival", note: "Wide establishing shot" },
-  { num: "02", label: "Academic Block", note: "Architecture & corridors" },
-  { num: "03", label: "Library Nights", note: "Study & build sessions" },
-  { num: "04", label: "Hostel & Campus Dusk", note: "Evening atmosphere" },
-  { num: "05", label: "Friends & Events", note: "College memories" },
-  { num: "06", label: "B-Roll Reel Clip", note: "4–8s muted MP4 / WebM" },
-] as const;
-
-export const TRAVEL_EXPEDITION_SLOTS = [
-  { num: "01", title: "Destination Album I", meta: "Photos + GPS coords + story" },
-  { num: "02", title: "Destination Album II", meta: "Photos + GPS coords + story" },
-  { num: "03", title: "Destination Album III", meta: "Photos + GPS coords + story" },
-  { num: "04", title: "Road & Motion Clips", meta: "Short looping B-roll reels" },
-] as const;
-
-export const JOURNEY_CHAPTER_SLOTS = [
+export const JOURNEY_PREVIEW_CHAPTERS = [
   {
-    roman: "I",
-    phase: "Early Spark",
-    prompt: "Share your school / first coding milestone date and short note when we fill this page.",
+    numeral: "I",
+    phase: "IIT Patna",
+    description: "Undergraduate studies in Computer Science with Data Analytics.",
   },
   {
-    roman: "II",
-    phase: "IIT Patna Years",
-    prompt: "Exact enrollment date, key semesters, BSc 3-year completion, and campus highlights.",
+    numeral: "II",
+    phase: "Digital Student Path",
+    description: "Engineering mobile apps, web experience, and partner tools from concept to launch.",
   },
   {
-    roman: "III",
-    phase: "Suharya Digital Student Path",
-    prompt: "Role timeline (started Feb 6, 2026), app launches, and key engineering wins.",
-  },
-  {
-    roman: "IV",
-    phase: "Harvish & AI Systems",
-    prompt: "Harvish v1.0.0 launch, RAG pipeline build, and next AI agents.",
+    numeral: "III",
+    phase: "Harvish",
+    description: "Designing a private, voice-enabled representative grounded in real experience.",
   },
 ] as const;

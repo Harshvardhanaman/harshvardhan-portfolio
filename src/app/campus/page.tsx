@@ -1,27 +1,13 @@
-import { SubPageShell } from "@/components/SubPageShell";
 import { MediaTreeGallery } from "@/components/MediaTreeGallery";
+import { SubPageShell } from "@/components/SubPageShell";
 
 export default function CampusPage() {
   return (
-    <SubPageShell
-      activeRoute="/campus"
-      dossierCode="File 02 · IIT Patna"
-      title="Campus Life"
-      subtitle="Every photo uploaded into the campus folder in /upload hangs like fruit from this living green tree—keeping each photo's exact natural shape and growing automatically as you add more."
-    >
-      <div className="space-y-20">
-        <MediaTreeGallery
-          folder="campus"
-          heading="Campus Tree"
-          emptyTitle="No Campus Photos Yet"
-          emptyHint="Upload your IIT Patna photos into the campus folder inside /upload and this tree will sprout branches and hang them automatically."
-        />
+    <SubPageShell activeRoute="/campus" eyebrow="IIT Patna" subtitle="Photographs from campus gathered along a living green canopy — keeping every frame in its natural shape." title="Campus Life">
+      <div className="space-y-16">
+        <MediaTreeGallery emptyHint="Campus photographs are being curated and will appear across this canopy shortly." emptyTitle="New Frames Arriving Soon" folder="campus" heading="Campus Canopy"/>
 
-        <MediaTreeGallery
-          folder="broll"
-          heading="Motion Reels"
-          hideWhenEmpty
-        />
+        <MediaTreeGallery folder="broll" heading="Motion Clips" hideWhenEmpty/>
       </div>
     </SubPageShell>
   );

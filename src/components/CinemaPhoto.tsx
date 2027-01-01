@@ -6,25 +6,18 @@ interface CinemaPhotoProps {
   src: string;
   alt: string;
   variant?: "frame" | "cutout";
-  plateNumber?: string;
+  monogram?: string;
   className?: string;
   imgClassName?: string;
   priority?: boolean;
   onReadyChange?: (ready: boolean) => void;
 }
 
-/**
- * Displays real camera photography seamlessly.
- * - variant="cutout": transparent background PNG/WebP subject silhouette.
- *   Renders nothing if the file is missing (no fake placeholder silhouette), and
- *   reports readiness via onReadyChange so backlight only appears with the real face.
- * - variant="frame": architectural widescreen plate with subtle fallback until uploaded.
- */
 export function CinemaPhoto({
   src,
   alt,
   variant = "frame",
-  plateNumber,
+  monogram,
   className = "",
   imgClassName = "",
   priority = false,
@@ -54,7 +47,7 @@ export function CinemaPhoto({
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[var(--surface)] ${className}`}>
+    <div className={`relative overflow-hidden bg-(--bg-soft) ${className}`}>
       {!failed ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -72,11 +65,9 @@ export function CinemaPhoto({
       ) : (
         <div
           aria-hidden="true"
-          className="plate-fallback relative flex h-full w-full items-center justify-center"
+          className="flex h-full w-full items-center justify-center bg-linear-to-br from-(--surface) to-(--bg)"
         >
-          <span className="font-display text-5xl tracking-[0.22em] text-[var(--accent)]/25 sm:text-6xl">
-            {plateNumber ?? "HA"}
-          </span>
+          <span className="t-heading text-(--accent)/35">{monogram ?? ""}</span>
         </div>
       )}
     </div>

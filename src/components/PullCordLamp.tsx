@@ -13,17 +13,12 @@ import {
 } from "@/lib/moods";
 import { soundEngine } from "@/lib/soundEngine";
 
-const BASE_LENGTH = 122;
+const BASE_LENGTH = 120;
 const PULL_THRESHOLD = 28;
 const MAX_PULL = 64;
 
-/**
- * Hanging armored obsidian-and-gold pull-cord anchored on the top-right edge.
- * Pulling or clicking stretches the chain, plays a mechanical click + smoke whoosh,
- * and sweeps volumetric smoke across the viewport to switch between 3 Batman dark moods.
- */
 export function PullCordLamp() {
-  const [moodId, setMoodId] = useState<CinemaMoodId>("obsidian");
+  const [moodId, setMoodId] = useState<CinemaMoodId>("gotham");
   const [flashKey, setFlashKey] = useState(0);
 
   const cordPathRef = useRef<SVGPathElement | null>(null);
@@ -33,7 +28,7 @@ export function PullCordLamp() {
   const draggingRef = useRef(false);
   const dragStartYRef = useRef(0);
   const didTriggerDuringDragRef = useRef(false);
-  const currentMoodRef = useRef<CinemaMoodId>("obsidian");
+  const currentMoodRef = useRef<CinemaMoodId>("gotham");
 
   const physicsRef = useRef({
     angle: 0.015,
@@ -45,18 +40,17 @@ export function PullCordLamp() {
   });
 
   useEffect(() => {
-    const syncSaved = () => {
+    const frame = requestAnimationFrame(() => {
       try {
         const saved = localStorage.getItem(MOOD_STORAGE_KEY);
-        const resolved: CinemaMoodId = isValidMood(saved) ? saved : "obsidian";
+        const resolved: CinemaMoodId = isValidMood(saved) ? saved : "gotham";
         currentMoodRef.current = resolved;
         setMoodId(resolved);
         document.documentElement.setAttribute("data-mood", resolved);
       } catch {
-        document.documentElement.setAttribute("data-mood", "obsidian");
+        document.documentElement.setAttribute("data-mood", "gotham");
       }
-    };
-    const frame = requestAnimationFrame(syncSaved);
+    });
     return () => cancelAnimationFrame(frame);
   }, []);
 
@@ -67,14 +61,14 @@ export function PullCordLamp() {
     try {
       localStorage.setItem(MOOD_STORAGE_KEY, next.id);
     } catch {
-      // Ignore storage errors in restricted browsing modes.
+      // Ignore restricted storage errors.
     }
 
     const rect = buttonRef.current?.getBoundingClientRect();
     const detail: MoodChangeDetail = {
       nextMood: next,
-      originX: rect ? rect.left + rect.width * 0.5 : window.innerWidth - 46,
-      originY: rect ? rect.top + BASE_LENGTH + 18 : 140,
+      originX: rect ? rect.left + rect.width * 0.5 : window.innerWidth - 48,
+      originY: rect ? rect.top + BASE_LENGTH + 16 : 136,
     };
     window.dispatchEvent(new CustomEvent<MoodChangeDetail>(MOOD_CHANGE_EVENT, { detail }));
 
@@ -96,7 +90,7 @@ export function PullCordLamp() {
 
     const onMouseMove = (event: MouseEvent) => {
       const dx = Math.abs(window.innerWidth - event.clientX);
-      if (dx < 140 && event.clientY < 250) {
+      if (dx < 144 && event.clientY < 248) {
         physicsRef.current.pointerImpulse = Math.max(
           -0.014,
           Math.min(0.014, event.movementX * 0.0014)
@@ -195,7 +189,7 @@ export function PullCordLamp() {
     if (!draggingRef.current) return;
     draggingRef.current = false;
     if (!didTriggerDuringDragRef.current) {
-      physicsRef.current.pullY = 34;
+      physicsRef.current.pullY = 32;
       physicsRef.current.pullVel = 5;
       physicsRef.current.angVel += (Math.random() > 0.5 ? 1 : -1) * 0.024;
       cycleMood();
@@ -208,7 +202,7 @@ export function PullCordLamp() {
   const handleKeyDown = (event: React.KeyboardEvent<HTMLButtonElement>) => {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      physicsRef.current.pullY = 34;
+      physicsRef.current.pullY = 32;
       cycleMood();
     }
   };
@@ -221,19 +215,14 @@ export function PullCordLamp() {
       <div
         key={flashKey}
         aria-hidden="true"
-        className="lamp-cone pointer-events-none fixed right-0 top-0 z-20 h-[440px] w-[440px]"
+        className="lamp-cone pointer-events-none fixed right-0 top-0 z-20 h-[360px] w-[360px]"
         style={{
-          background: `radial-gradient(circle at 90% 0%, ${activeMood.glowColor} 0%, transparent 66%)`,
+          background: `radial-gradient(circle at 92% 0%, ${activeMood.glowColor} 0%, transparent 64%)`,
         }}
       />
 
-      <div className="pointer-events-none fixed right-1 top-0 z-[60] flex flex-col items-center sm:right-4 md:right-7">
-        {/* Beveled ceiling anchor */}
-        <div
-          aria-hidden="true"
-          className="h-2.5 w-7 border-x border-b border-[var(--accent)]/45 bg-[var(--surface-elevated)]"
-          style={{ clipPath: "polygon(0 0, 100% 0, 82% 100%, 18% 100%)" }}
-        />
+      <div className="pointer-events-none fixed right-2 top-0 z-60 flex flex-col items-center sm:right-4 md:right-6">
+        <div aria-hidden="true" className="plate-elevated h-2 w-6 rounded-b-sm" />
 
         <button
           ref={buttonRef}
@@ -244,8 +233,8 @@ export function PullCordLamp() {
           onPointerCancel={handlePointerUp}
           onKeyDown={handleKeyDown}
           data-silent-tap="true"
-          aria-label={`Pull cord to switch dark theme. Current: ${activeMood.label}. Next: ${nextMood.label}.`}
-          className="pointer-events-auto relative -mt-0.5 h-[210px] w-[60px] cursor-grab touch-none select-none focus:outline-none active:cursor-grabbing sm:w-[72px]"
+          aria-label={`Pull cord to switch theme. Current: ${activeMood.label}. Next: ${nextMood.label}.`}
+          className="pointer-events-auto relative -mt-0.5 h-[208px] w-[64px] cursor-grab touch-none select-none focus:outline-none active:cursor-grabbing"
         >
           <svg viewBox="0 0 72 220" className="h-full w-full overflow-visible" aria-hidden="true">
             <path
@@ -253,48 +242,45 @@ export function PullCordLamp() {
               d={`M 36 0 Q 36 ${BASE_LENGTH / 2} 36 ${BASE_LENGTH}`}
               fill="none"
               stroke="var(--cord)"
-              strokeWidth="1.9"
+              strokeWidth="1.8"
               strokeLinecap="round"
             />
-
-            {Array.from({ length: 11 }).map((_, idx) => (
+            {Array.from({ length: 10 }).map((_, idx) => (
               <circle
                 key={idx}
                 ref={(el) => {
                   beadsRef.current[idx] = el;
                 }}
                 cx="36"
-                cy={(idx + 1) * (BASE_LENGTH / 12)}
+                cy={(idx + 1) * (BASE_LENGTH / 11)}
                 r="1.9"
                 fill="var(--cord-bead)"
-                opacity="0.9"
+                opacity="0.92"
               />
             ))}
-
-            {/* Faceted hexagonal armor-plated pull weight */}
+            {/* Faceted armor pull fob */}
             <g ref={knobGroupRef} transform={`translate(36, ${BASE_LENGTH})`}>
-              <rect x="-4" y="-1" width="8" height="4.5" fill="var(--cord-bead)" />
+              <rect x="-4" y="-1" width="8" height="4" fill="var(--cord-bead)" />
               <polygon
-                points="-3.5,3.5 3.5,3.5 7.5,14 5.5,27 0,32 -5.5,27 -7.5,14"
+                points="-3.5,3 3.5,3 7.5,14 5.5,27 0,31 -5.5,27 -7.5,14"
                 fill="var(--surface-elevated)"
                 stroke="var(--accent)"
                 strokeWidth="1.25"
               />
-              {/* Tiny inset stealth blade diamond */}
-              <polygon points="0,10 3.2,17 0,24 -3.2,17" fill="var(--accent)" opacity="0.88" />
+              <polygon points="0,10 3,17 0,24 -3,17" fill="var(--accent)" opacity="0.9" />
             </g>
           </svg>
         </button>
 
-        {/* Subtle 3-diamond indicator for active mood */}
-        <div aria-hidden="true" className="pointer-events-none -mt-[46px] flex gap-1.5 opacity-70">
+        {/* Quiet 3-diamond theme indicator */}
+        <div aria-hidden="true" className="pointer-events-none -mt-12 flex gap-2 opacity-80">
           {CINEMA_MOODS.map((m) => (
             <span
               key={m.id}
               className="h-1.5 w-1.5 rotate-45 transition-all duration-500"
               style={{
-                backgroundColor: m.id === moodId ? "var(--accent)" : "var(--line-strong)",
-                transform: m.id === moodId ? "rotate(45deg) scale(1.2)" : "rotate(45deg) scale(0.9)",
+                backgroundColor: m.id === moodId ? "var(--accent)" : "var(--line)",
+                transform: m.id === moodId ? "rotate(45deg) scale(1.25)" : "rotate(45deg) scale(0.9)",
               }}
             />
           ))}

@@ -1,204 +1,227 @@
 @import "tailwindcss";
 
-/* MOOD 1 (Default): Netflix Noir — Pure Cinema Black + #141414 + White + Netflix Red */
+/* ──────────────────────────────────────────────────────────────────────────
+   1. THREE BOLD ROYAL PALETTES (Clean matte gradients — ZERO marble/dots)
+   ────────────────────────────────────────────────────────────────────────── */
+
+/* MOOD 1 (Default): Gotham Night — Midnight Sky, Sparkling Stars, Dusky Clouds & Sovereign Gold */
 :root,
-html[data-mood="obsidian"] {
-  --bg: #000000;
-  --bg-soft: #141414;
-  --surface: #181818;
-  --surface-elevated: #222222;
-  --surface-glass: rgba(16, 16, 16, 0.88);
-  --line: rgba(255, 255, 255, 0.12);
-  --line-strong: rgba(229, 9, 20, 0.48);
-  --ink: #ffffff;
-  --ink-muted: #b3b3b3;
-  --ink-faint: #808080;
-  --accent: #e50914;
-  --accent-rgb: 229, 9, 20;
-  --accent-soft: rgba(229, 9, 20, 0.16);
-  --stage-glow: rgba(229, 9, 20, 0.11);
-  --portrait-halo: rgba(229, 9, 20, 0.22);
-  --cord: #8c8c8c;
-  --cord-bead: #e50914;
+html[data-mood="gotham"] {
+  --bg: #04060a;
+  --bg-soft: #090c13;
+  --surface: #0d111a;
+  --surface-elevated: #141925;
+  --surface-edge: rgba(212, 175, 55, 0.16);
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(212, 175, 55, 0.45);
+  --ink: #f5f2ea;
+  --ink-muted: #9da4b3;
+  --accent: #d4af37;
+  --accent-rgb: 212, 175, 55;
+  --accent-ink: #07090e;
+  --cord: #939ba8;
+  --cord-bead: #d4af37;
+  --canvas-gradient: linear-gradient(180deg, #030408 0%, #070a12 45%, #0b0f18 100%);
+  --portrait-halo: rgba(212, 175, 55, 0.18);
+  --hero-vignette: linear-gradient(180deg, rgba(4, 6, 10, 0.12) 0%, rgba(4, 6, 10, 0.0) 40%, rgba(4, 6, 10, 0.85) 100%);
 }
 
-/* MOOD 2: Wayne Graphite — Dusky Gunmetal Charcoal + Crisp Silver White */
-html[data-mood="graphite"] {
-  --bg: #111317;
-  --bg-soft: #181b21;
-  --surface: #1f232b;
-  --surface-elevated: #292f3a;
-  --surface-glass: rgba(24, 27, 33, 0.88);
-  --line: rgba(229, 231, 235, 0.14);
-  --line-strong: rgba(229, 231, 235, 0.38);
-  --ink: #ffffff;
-  --ink-muted: #b8bec9;
-  --ink-faint: #848d9c;
-  --accent: #e5e7eb;
-  --accent-rgb: 229, 231, 235;
-  --accent-soft: rgba(229, 231, 235, 0.14);
-  --stage-glow: rgba(180, 190, 205, 0.14);
-  --portrait-halo: rgba(205, 212, 224, 0.2);
-  --cord: #9ca3af;
-  --cord-bead: #e5e7eb;
+/* MOOD 2: Royal Plum & Gold — Bold Imperial Aubergine & Burnished Gold */
+html[data-mood="plum"] {
+  --bg: #100916;
+  --bg-soft: #170e20;
+  --surface: #1d1229;
+  --surface-elevated: #281938;
+  --surface-edge: rgba(226, 185, 84, 0.2);
+  --line: rgba(244, 236, 220, 0.1);
+  --line-strong: rgba(226, 185, 84, 0.5);
+  --ink: #f7f3eb;
+  --ink-muted: #baa9c8;
+  --accent: #e2b954;
+  --accent-rgb: 226, 185, 84;
+  --accent-ink: #120918;
+  --cord: #b8a3c9;
+  --cord-bead: #e2b954;
+  --canvas-gradient: linear-gradient(180deg, #0e0814 0%, #180e22 52%, #110a18 100%);
+  --portrait-halo: rgba(226, 185, 84, 0.2);
+  --hero-vignette: linear-gradient(180deg, rgba(16, 9, 22, 0.12) 0%, rgba(16, 9, 22, 0.0) 40%, rgba(16, 9, 22, 0.86) 100%);
 }
 
-/* MOOD 3: Gotham Midnight — Deep Storm Navy-Black + Netflix Crimson */
-html[data-mood="navy"] {
-  --bg: #070b14;
-  --bg-soft: #0c1220;
-  --surface: #121a2b;
-  --surface-elevated: #1a253d;
-  --surface-glass: rgba(10, 16, 29, 0.88);
-  --line: rgba(255, 255, 255, 0.12);
-  --line-strong: rgba(229, 9, 20, 0.44);
-  --ink: #ffffff;
-  --ink-muted: #b3c0d4;
-  --ink-faint: #75869f;
-  --accent: #e50914;
-  --accent-rgb: 229, 9, 20;
-  --accent-soft: rgba(229, 9, 20, 0.16);
-  --stage-glow: rgba(38, 66, 120, 0.2);
-  --portrait-halo: rgba(229, 9, 20, 0.2);
-  --cord: #8c9db8;
-  --cord-bead: #e50914;
+/* MOOD 3: Sovereign Emerald & Coral — Deep Royal Forest Green, Cream & Bold Coral */
+html[data-mood="forest"] {
+  --bg: #071912;
+  --bg-soft: #0b241a;
+  --surface: #0f2c20;
+  --surface-elevated: #163b2c;
+  --surface-edge: rgba(238, 118, 95, 0.22);
+  --line: rgba(247, 240, 222, 0.1);
+  --line-strong: rgba(238, 118, 95, 0.54);
+  --ink: #f7f0de;
+  --ink-muted: #adc4b7;
+  --accent: #ee765f;
+  --accent-rgb: 238, 118, 95;
+  --accent-ink: #071811;
+  --cord: #c6d0c0;
+  --cord-bead: #ee765f;
+  --canvas-gradient: linear-gradient(180deg, #06150f 0%, #0b2319 52%, #081c14 100%);
+  --portrait-halo: rgba(238, 118, 95, 0.16);
+  --hero-vignette: linear-gradient(180deg, rgba(7, 25, 18, 0.12) 0%, rgba(7, 25, 18, 0.0) 40%, rgba(7, 25, 18, 0.86) 100%);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   2. STRICT 4 FONT SIZES & 8-POINT GRID TOKENS
+   ────────────────────────────────────────────────────────────────────────── */
+:root {
+  --text-display: clamp(2.5rem, 8.2vw, 6.5rem);
+  --text-heading: clamp(1.5rem, 2.8vw, 2.25rem);
+  --text-body: 1rem;     /* 16px */
+  --text-label: 0.75rem; /* 12px */
 }
 
 @layer base {
   html {
     background-color: var(--bg);
+    background-image: var(--canvas-gradient);
+    background-attachment: fixed;
     color: var(--ink);
     transition: background-color 0.7s ease, color 0.5s ease;
     scroll-behavior: auto;
   }
 
   body {
-    font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
-    background-color: var(--bg);
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-size: var(--text-body);
+    line-height: 1.625;
+    background-color: transparent;
     color: var(--ink);
-    transition: background-color 0.7s ease, color 0.5s ease;
     overflow-x: hidden;
   }
 
   ::selection {
     background: var(--accent);
-    color: #000000;
+    color: var(--accent-ink);
   }
 }
 
-/* Unified Netflix-style tall condensed display font */
-.font-name,
-.font-display {
-  font-family: var(--font-display), "Arial Narrow", sans-serif;
-}
-
-.font-editorial {
-  font-family: var(--font-sans), "Helvetica Neue", Arial, sans-serif;
-}
-
-/* Single-line condensed sizing: all 17 chars of HARSHVARDHAN AMAN fit cleanly from 360px to 1920px */
-.hero-name-line {
-  font-size: clamp(2.35rem, 8.6vw, 7.2rem);
-  letter-spacing: 0.08em;
+/* Exact 4 Typographic Scale Classes */
+.t-display {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: var(--text-display);
   line-height: 0.96;
+  letter-spacing: -0.02em;
+  font-weight: 500;
 }
 
-.intro-portfolio-line {
-  font-size: clamp(2.65rem, 9.5vw, 8rem);
-  letter-spacing: 0.14em;
-  line-height: 0.96;
+.t-heading {
+  font-family: var(--font-display), Georgia, serif;
+  font-size: var(--text-heading);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  font-weight: 500;
 }
 
-.intro-name-char,
-.intro-port-char,
-.shutter-char,
-.flip-char {
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
+.t-body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: var(--text-body);
+  line-height: 1.68;
+  font-weight: 400;
 }
 
-/* Guaranteed generous margins on every viewport size */
+.t-label {
+  font-family: var(--font-sans), system-ui, sans-serif;
+  font-size: var(--text-label);
+  line-height: 1.33;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* 8-Point Layout Wrappers */
 .wrap {
   width: 100%;
-  max-width: 1320px;
+  max-width: 1280px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: clamp(1.25rem, 5vw, 4rem);
-  padding-right: clamp(1.25rem, 5vw, 4rem);
+  padding-left: clamp(16px, 5vw, 64px);
+  padding-right: clamp(16px, 5vw, 64px);
 }
 
 .header-wrap {
   width: 100%;
-  max-width: 1380px;
+  max-width: 1360px;
   margin-left: auto;
   margin-right: auto;
-  padding-left: clamp(1.25rem, 5vw, 4rem);
-  padding-right: clamp(4.75rem, 8.5vw, 7.25rem);
+  padding-left: clamp(16px, 5vw, 64px);
+  padding-right: clamp(72px, 9vw, 112px);
 }
 
-.reel-track {
-  padding-left: clamp(1.25rem, 5vw, 4rem);
-  padding-right: clamp(1.25rem, 5vw, 4rem);
+/* ──────────────────────────────────────────────────────────────────────────
+   3. CRISP MATTE ARCHITECTURAL SURFACES (ZERO heavy frosted glass blur)
+   ────────────────────────────────────────────────────────────────────────── */
+.plate {
+  background-color: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 56px -28px rgba(0, 0, 0, 0.85);
 }
 
-@media (min-width: 1024px) {
-  .reel-track {
-    padding-left: max(clamp(1.25rem, 5vw, 4rem), calc((100vw - 1320px) / 2 + clamp(1.25rem, 5vw, 4rem)));
-    padding-right: max(clamp(4rem, 8vw, 7rem), calc((100vw - 1320px) / 2 + 5rem));
-  }
+.plate-elevated {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--surface-edge);
+  box-shadow: 0 28px 64px -26px rgba(0, 0, 0, 0.9);
 }
 
-/* Lightweight matte carbon-kevlar weave */
-.kevlar-surface {
-  background-image:
-    repeating-linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.008) 0px,
-      rgba(255, 255, 255, 0.008) 2px,
-      transparent 2px,
-      transparent 7px
-    ),
-    repeating-linear-gradient(
-      -45deg,
-      rgba(0, 0, 0, 0.14) 0px,
-      rgba(0, 0, 0, 0.14) 2px,
-      transparent 2px,
-      transparent 7px
-    );
+.plate-muted {
+  background-color: var(--bg-soft);
+  border: 1px solid var(--line);
+}
+
+/* Clean Top Bar — crisp solid dark tone with bottom hairline */
+.site-header-bar {
+  background-color: color-mix(in srgb, var(--bg) 90%, transparent);
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.7s ease, border-color 0.5s ease;
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   4. HERO LOW-KEY LIGHTING & SUBTLE HOVER AMBIENCE
+   ────────────────────────────────────────────────────────────────────────── */
+.hero-lowkey-vignette {
+  background: var(--hero-vignette);
+}
+
+.portrait-radial-glow {
+  background: radial-gradient(
+    circle at 50% 58%,
+    var(--portrait-halo) 0%,
+    transparent 62%
+  );
+}
+
+.cutout-portrait {
+  mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, black 78%, transparent 100%);
+  filter: contrast(1.06) brightness(0.95) saturate(0.94);
+}
+
+.scene-type-behind {
+  text-shadow: 0 18px 48px rgba(0, 0, 0, 0.75);
+  will-change: transform, opacity;
 }
 
 .ambient-pointer-light {
   background: radial-gradient(
     circle,
-    rgba(var(--accent-rgb), 0.085) 0%,
-    rgba(var(--accent-rgb), 0.02) 38%,
-    transparent 68%
+    rgba(var(--accent-rgb), 0.06) 0%,
+    transparent 64%
   );
   will-change: transform;
 }
 
-.portrait-radial-glow {
-  background: radial-gradient(
-    circle at 50% 55%,
-    var(--portrait-halo) 0%,
-    rgba(var(--accent-rgb), 0.06) 42%,
-    transparent 70%
-  );
-}
-
-.cutout-portrait {
-  mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
-  -webkit-mask-image: linear-gradient(to bottom, black 74%, transparent 100%);
-  filter: contrast(1.06) brightness(0.96) saturate(0.96);
-}
-
-/* Netflix-crisp navigation links */
+/* ──────────────────────────────────────────────────────────────────────────
+   5. NAVIGATION, BUTTONS & LEDGER ROWS
+   ────────────────────────────────────────────────────────────────────────── */
 .nav-link {
   position: relative;
-  font-size: 12px;
-  font-weight: 500;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
   color: var(--ink-muted);
   padding-bottom: 4px;
   transition: color 0.22s ease;
@@ -210,7 +233,7 @@ html[data-mood="navy"] {
   left: 0;
   bottom: 0;
   width: 100%;
-  height: 2px;
+  height: 1.5px;
   background: var(--accent);
   transform: scaleX(0);
   transform-origin: left;
@@ -229,11 +252,185 @@ html[data-mood="navy"] {
 
 .nav-link-accent {
   color: var(--accent);
-  font-weight: 600;
 }
 
+.btn-primary,
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 6px;
+  transition: transform 0.22s ease, border-color 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+
+.btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-ink);
+}
+
+.btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+.btn-outline {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+
+.btn-outline:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn-outline-active {
+  background-color: var(--surface-elevated);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.editorial-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 4px;
+  border-bottom: 1.5px solid var(--line-strong);
+  color: var(--accent);
+  transition: border-color 0.22s ease, color 0.22s ease;
+}
+
+.editorial-cta:hover {
+  border-color: var(--ink);
+  color: var(--ink);
+}
+
+.ledger-accent-line {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ledger-row:hover .ledger-accent-line {
+  transform: scaleX(1);
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   6. CURSOR & SCROLL-DRIVEN 3D EXPLODED VIEW (LAYERED <-> UNLAYERED)
+   ────────────────────────────────────────────────────────────────────────── */
+.explode-stage {
+  perspective: 1400px;
+}
+
+.explode-plane {
+  will-change: transform, opacity;
+  transform-style: preserve-3d;
+}
+
+@media (min-width: 1024px) {
+  .explode-stage {
+    position: relative;
+    height: 400px;
+  }
+
+  /* Main visual plate: centered when assembled (explode=0), glides left as it unlayers */
+  .explode-top {
+    position: absolute;
+    left: 22%;
+    top: 50%;
+    width: 56%;
+    z-index: 30;
+    transform:
+      translate3d(
+        calc(var(--explode, 0) * -39.2% + var(--px, 0) * 8px),
+        calc(-50% + var(--py, 0) * 6px),
+        calc(var(--explode, 0) * 34px)
+      )
+      rotateX(calc(var(--ry, 0) * 1deg))
+      rotateY(calc(var(--rx, 0) * 1deg));
+  }
+
+  /* Mid blueprint layer: tucked peeking behind top plate, glides smoothly right-upper */
+  .explode-mid {
+    position: absolute;
+    left: 30%;
+    top: 50%;
+    width: 40%;
+    height: 184px;
+    z-index: 20;
+    opacity: calc(0.32 + var(--explode, 0) * 0.68);
+    transform:
+      translate3d(
+        calc(var(--explode, 0) * 75% + var(--px, 0) * 4px),
+        calc(-50% + (1 - var(--explode, 0)) * 12px - var(--explode, 0) * 100px + var(--py, 0) * 3px),
+        calc((1 - var(--explode, 0)) * -20px + var(--explode, 0) * 12px)
+      )
+      scale(calc(0.95 + var(--explode, 0) * 0.05))
+      rotateX(calc(var(--ry, 0) * 0.6deg))
+      rotateY(calc(var(--rx, 0) * 0.6deg));
+  }
+
+  /* Base blueprint layer: tucked deepest behind deck, glides smoothly right-lower */
+  .explode-base {
+    position: absolute;
+    left: 30%;
+    top: 50%;
+    width: 40%;
+    height: 184px;
+    z-index: 10;
+    opacity: calc(0.2 + var(--explode, 0) * 0.8);
+    transform:
+      translate3d(
+        calc(var(--explode, 0) * 75% - var(--px, 0) * 3px),
+        calc(-50% + (1 - var(--explode, 0)) * 24px + var(--explode, 0) * 100px - var(--py, 0) * 3px),
+        calc((1 - var(--explode, 0)) * -40px - var(--explode, 0) * 8px)
+      )
+      scale(calc(0.9 + var(--explode, 0) * 0.1))
+      rotateX(calc(var(--ry, 0) * 0.45deg))
+      rotateY(calc(var(--rx, 0) * 0.45deg));
+  }
+}
+
+/* Mobile / Tablet clean stacked reveal without overlapping */
+@media (max-width: 1023px) {
+  .explode-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .explode-top {
+    order: 1;
+    transform: translate3d(0, calc(var(--explode, 0) * -4px), 0);
+  }
+
+  .explode-mid {
+    order: 2;
+    transform: translate3d(0, calc((1 - var(--explode, 0)) * -10px), 0);
+    opacity: calc(0.75 + var(--explode, 0) * 0.25);
+  }
+
+  .explode-base {
+    order: 3;
+    transform: translate3d(0, calc((1 - var(--explode, 0)) * -14px), 0);
+    opacity: calc(0.75 + var(--explode, 0) * 0.25);
+  }
+}
+
+/* ──────────────────────────────────────────────────────────────────────────
+   7. LAMP, EQUALIZER, MOBILE DRAWER & BOTANICAL TREE
+   ────────────────────────────────────────────────────────────────────────── */
 .mobile-menu-overlay {
-  animation: fade-curtain 0.25s ease-out both;
+  animation: fade-curtain 0.24s ease-out both;
 }
 
 @keyframes fade-curtain {
@@ -244,7 +441,7 @@ html[data-mood="navy"] {
 .mobile-nav-link {
   opacity: 0;
   transform: translateY(-16px);
-  animation: drop-nav-link 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: drop-nav-link 0.4s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes drop-nav-link {
@@ -254,169 +451,14 @@ html[data-mood="navy"] {
   }
 }
 
-/* Chamfered tactical armor-plate card geometry */
-.armor-plate {
-  position: relative;
-  padding: 1.35rem;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  clip-path: polygon(
-    16px 0,
-    100% 0,
-    100% calc(100% - 16px),
-    calc(100% - 16px) 100%,
-    0 100%,
-    0 16px
-  );
-  transition: border-color 0.3s ease, box-shadow 0.35s ease;
-}
-
-@media (min-width: 640px) {
-  .armor-plate {
-    padding: 1.75rem;
-  }
-}
-
-.armor-plate:hover,
-.armor-plate[data-active="true"] {
-  border-color: var(--line-strong);
-  box-shadow: 0 22px 54px -26px rgba(0, 0, 0, 0.85);
-}
-
-.armor-pill,
-.royal-pill {
-  border: 1px solid var(--line-strong);
-  background: var(--surface-glass);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-}
-
-.armor-btn-solid,
-.armor-btn-outline {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.85rem 1.65rem;
-  font-size: 12px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.14em;
-  clip-path: polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px);
-  transition: transform 0.22s ease, opacity 0.22s ease, border-color 0.25s ease, color 0.25s ease;
-}
-
-.armor-btn-solid {
-  background: var(--accent);
-  color: #ffffff;
-}
-
-html[data-mood="graphite"] .armor-btn-solid {
-  color: #111317;
-}
-
-.armor-btn-solid:hover {
-  transform: translateY(-1px);
-  opacity: 0.92;
-}
-
-.armor-btn-outline {
-  border: 1px solid var(--line-strong);
-  background: var(--surface-glass);
-  color: var(--ink);
-}
-
-.armor-btn-outline:hover {
-  transform: translateY(-1px);
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.editorial-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding-bottom: 5px;
-  border-bottom: 1.5px solid var(--line-strong);
-  font-size: 11.5px;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.16em;
-  color: var(--accent);
-  transition: border-color 0.25s ease, color 0.25s ease;
-}
-
-.editorial-cta:hover {
-  border-color: var(--ink);
-  color: var(--ink);
-}
-
-.plate-sheen {
-  background: linear-gradient(
-    115deg,
-    transparent 30%,
-    rgba(var(--accent-rgb), 0.14) 48%,
-    transparent 66%
-  );
-  transform: translateX(-110%);
-  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.armor-plate:hover .plate-sheen {
-  transform: translateX(110%);
-}
-
-.surface-spotlight {
-  background: radial-gradient(
-    380px circle at var(--mx, 50%) var(--my, 50%),
-    rgba(var(--accent-rgb), 0.1),
-    transparent 65%
-  );
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.armor-plate:hover .surface-spotlight,
-.ledger-row:hover .surface-spotlight {
-  opacity: 1;
-}
-
-.ledger-gold-line {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  width: 100%;
-  height: 1.5px;
-  background: var(--accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.ledger-row:hover .ledger-gold-line {
-  transform: scaleX(1);
-}
-
-.plate-fallback {
-  background:
-    linear-gradient(135deg, rgba(var(--accent-rgb), 0.08) 0%, transparent 52%),
-    repeating-linear-gradient(
-      90deg,
-      transparent 0,
-      transparent 47px,
-      rgba(var(--accent-rgb), 0.05) 48px
-    ),
-    var(--surface-elevated);
-}
-
 .lamp-cone {
-  opacity: 0.4;
+  opacity: 0.36;
   animation: lamp-pulse 0.8s ease-out;
 }
 
 @keyframes lamp-pulse {
-  0% { opacity: 0.95; transform: scale(1.12); }
-  100% { opacity: 0.4; transform: scale(1); }
+  0% { opacity: 0.85; transform: scale(1.08); }
+  100% { opacity: 0.36; transform: scale(1); }
 }
 
 .eq-bar-1 { animation: eq-bounce 0.85s ease-in-out infinite; }
@@ -428,7 +470,6 @@ html[data-mood="graphite"] .armor-btn-solid {
   50% { height: 12px; }
 }
 
-/* Living Botanical Tree — Pendulum Fruit Sway & Gentle Falling Leaves */
 .tree-fruit-pendulum {
   animation-name: tree-fruit-sway;
   animation-timing-function: ease-in-out;
@@ -449,12 +490,8 @@ html[data-mood="graphite"] .armor-btn-solid {
 }
 
 @keyframes tree-fruit-sway {
-  0%, 100% {
-    transform: rotate(calc(var(--sway-deg, 1.8deg) * -1));
-  }
-  50% {
-    transform: rotate(var(--sway-deg, 1.8deg));
-  }
+  0%, 100% { transform: rotate(calc(var(--sway-deg, 1.8deg) * -1)); }
+  50% { transform: rotate(var(--sway-deg, 1.8deg)); }
 }
 
 .tree-drifting-leaf {
@@ -465,24 +502,11 @@ html[data-mood="graphite"] .armor-btn-solid {
 }
 
 @keyframes tree-leaf-fall {
-  0% {
-    transform: translate3d(0, -24px, 0) rotate(0deg);
-    opacity: 0;
-  }
-  12% {
-    opacity: 0.72;
-  }
-  38% {
-    transform: translate3d(-28px, 34vh, 0) rotate(130deg);
-  }
-  68% {
-    transform: translate3d(24px, 68vh, 0) rotate(255deg);
-    opacity: 0.58;
-  }
-  100% {
-    transform: translate3d(-16px, 105vh, 0) rotate(390deg);
-    opacity: 0;
-  }
+  0% { transform: translate3d(0, -24px, 0) rotate(0deg); opacity: 0; }
+  12% { opacity: 0.72; }
+  40% { transform: translate3d(-24px, 34vh, 0) rotate(130deg); }
+  70% { transform: translate3d(24px, 68vh, 0) rotate(255deg); opacity: 0.56; }
+  100% { transform: translate3d(-16px, 105vh, 0) rotate(390deg); opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

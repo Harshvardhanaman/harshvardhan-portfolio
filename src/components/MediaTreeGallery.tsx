@@ -1,18 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Expand,
-  Film,
-  LayoutGrid,
-  Leaf,
-  UploadCloud,
-  X,
-} from "lucide-react";
-import { BladeStar } from "@/components/BatEmblems";
+import { ChevronLeft, ChevronRight, Expand, Film, LayoutGrid, Leaf, X } from "lucide-react";
 import { soundEngine } from "@/lib/soundEngine";
 
 interface MediaItem {
@@ -81,8 +70,6 @@ interface FruitPlacement {
   swayDur: number;
   swayDelay: number;
   ropeCurveX: number;
-  sprigAngle: number;
-  alignRight: boolean;
 }
 
 interface TreeLayout {
@@ -156,11 +143,8 @@ function findPointAtX(c: CubicCurve, targetX: number): { point: Point; t: number
   for (let i = 0; i < 16; i++) {
     const mid = (lo + hi) * 0.5;
     const p = evalCubic(c, mid);
-    if ((increasing && p.x < targetX) || (!increasing && p.x > targetX)) {
-      lo = mid;
-    } else {
-      hi = mid;
-    }
+    if ((increasing && p.x < targetX) || (!increasing && p.x > targetX)) lo = mid;
+    else hi = mid;
   }
   const t = Math.max(0.05, Math.min(0.96, (lo + hi) * 0.5));
   return { point: evalCubic(c, t), t };
@@ -184,7 +168,6 @@ function buildTaperedBranch(
     const len = Math.hypot(tan.x, tan.y) || 1;
     const nx = -tan.y / len;
     const ny = tan.x / len;
-
     const halfW = (startWidth * Math.pow(1 - t, 0.85) + endWidth * Math.pow(t, 0.85)) * 0.5;
 
     leftSide.push({ x: pt.x + nx * halfW, y: pt.y + ny * halfW });
@@ -198,17 +181,15 @@ function buildTaperedBranch(
 
   const pts = [...leftSide, ...rightSide.reverse()];
   const outlinePath =
-    pts
-      .map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
-      .join(" ") + " Z";
+    pts.map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ") +
+    " Z";
 
   const makePolyline = (arr: Point[]) =>
     arr.length >= 2
       ? arr.map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")
       : "";
 
-  const ridgePaths = [makePolyline(ridgeA), makePolyline(ridgeB)].filter(Boolean);
-  return { outlinePath, ridgePaths };
+  return { outlinePath, ridgePaths: [makePolyline(ridgeA), makePolyline(ridgeB)].filter(Boolean) };
 }
 
 function addLeafCluster(
@@ -227,12 +208,9 @@ function addLeafCluster(
     const angleRad = ((baseAngleDeg + spread) * Math.PI) / 180;
     const length = (22 + rng() * 24) * scale;
     const width = (8 + rng() * 8) * scale;
-    const lx = origin.x + Math.cos(angleRad) * radialOffset * 0.55;
-    const ly = origin.y + Math.sin(angleRad) * radialOffset * 0.48;
-
     const sprite: LeafSprite = {
-      x: lx,
-      y: ly,
+      x: origin.x + Math.cos(angleRad) * radialOffset * 0.55,
+      y: origin.y + Math.sin(angleRad) * radialOffset * 0.48,
       angleDeg: baseAngleDeg + spread,
       length,
       width,
@@ -242,7 +220,6 @@ function addLeafCluster(
       veinColor: isBack ? LEAF_VEIN_DARK : LEAF_VEIN_LIGHT,
       layer: isBack ? "back" : "front",
     };
-
     if (isBack) backOut.push(sprite);
     else frontOut.push(sprite);
   }
@@ -283,7 +260,6 @@ function computeFruitSize(
       h = w / ratio;
     }
   }
-
   return { w: Math.round(w), h: Math.round(h) };
 }
 
@@ -293,9 +269,9 @@ function buildTreeLayout(
   measuredRatios: Record<string, number>,
   folder: string
 ): TreeLayout {
-  const W = Math.max(300, Math.min(1260, Math.round(containerWidth)));
+  const W = Math.max(300, Math.min(1216, Math.round(containerWidth)));
   const isMobile = W < 640;
-  const isWide = W >= 1060;
+  const isWide = W >= 1040;
   const rng = createRng(
     hashString(`${folder}:${items.length}:${items.map((i) => i.fileId).join(",")}`)
   );
@@ -322,7 +298,7 @@ function buildTreeLayout(
     return item.isVideo ? 16 / 9 : 4 / 3;
   };
 
-  let currentY = isMobile ? 168 : 215;
+  let currentY = isMobile ? 168 : 216;
 
   interface TierPlan {
     left: Array<{ item: MediaItem; idx: number }>;
@@ -334,10 +310,7 @@ function buildTreeLayout(
 
   if (isMobile) {
     while (cursor < items.length) {
-      tiers.push({
-        left: [],
-        right: [{ item: items[cursor], idx: cursor }],
-      });
+      tiers.push({ left: [], right: [{ item: items[cursor], idx: cursor }] });
       cursor += 1;
     }
   } else {
@@ -384,14 +357,14 @@ function buildTreeLayout(
   ): number => {
     const trunkX = trunkCenterAtY(tierBaseY + 34);
     const trunkHalf = isMobile ? 13 : 16 + tierProgress * 16;
-    const edgePad = isMobile ? 18 : 20;
+    const edgePad = isMobile ? 16 : 24;
     const availSpace =
       side === 1 ? W - edgePad - (trunkX + trunkHalf + 10) : trunkX - trunkHalf - 10 - edgePad;
 
     if (slotItems.length === 0) {
-      const reach = Math.min(availSpace * (0.58 + rng() * 0.2), isWide ? 290 : 210);
+      const reach = Math.min(availSpace * (0.58 + rng() * 0.2), isWide ? 288 : 208);
       const forkY = tierBaseY + 42 + rng() * 14;
-      const tipX = trunkX + side * Math.max(90, reach);
+      const tipX = trunkX + side * Math.max(88, reach);
       const tipY = tierBaseY - 10 + rng() * 28;
       const limb: CubicCurve = {
         p0: { x: trunkX + side * (trunkHalf * 0.25), y: forkY },
@@ -410,20 +383,23 @@ function buildTreeLayout(
 
       const sprCount = Math.max(2, Math.round(4 * leafDensity));
       for (let s = 1; s <= sprCount; s++) {
-        const st = s / (sprCount + 0.3);
-        const pt = evalCubic(limb, st);
+        const pt = evalCubic(limb, s / (sprCount + 0.3));
         const ang = side === 1 ? -32 + (rng() - 0.5) * 40 : 212 + (rng() - 0.5) * 40;
         const twigEnd = {
           x: pt.x + Math.cos((ang * Math.PI) / 180) * (36 + rng() * 26),
           y: pt.y + Math.sin((ang * Math.PI) / 180) * (28 + rng() * 22),
         };
-        const twigCurve: CubicCurve = {
-          p0: pt,
-          p1: { x: (pt.x + twigEnd.x) * 0.5, y: pt.y - 12 },
-          p2: { x: twigEnd.x - side * 8, y: twigEnd.y - 4 },
-          p3: twigEnd,
-        };
-        const tb = buildTaperedBranch(twigCurve, 4.8, 1.4, 7);
+        const tb = buildTaperedBranch(
+          {
+            p0: pt,
+            p1: { x: (pt.x + twigEnd.x) * 0.5, y: pt.y - 12 },
+            p2: { x: twigEnd.x - side * 8, y: twigEnd.y - 4 },
+            p3: twigEnd,
+          },
+          4.8,
+          1.4,
+          7
+        );
         branches.push({
           id: `baltwig-${side}-${tierBaseY}-${s}`,
           outlinePath: tb.outlinePath,
@@ -431,37 +407,21 @@ function buildTreeLayout(
           fill: "#483426",
           isPrimary: false,
         });
-        addLeafCluster(
-          rng,
-          twigEnd,
-          ang,
-          Math.max(5, Math.round(8 * leafDensity)),
-          0.95 + rng() * 0.25,
-          leavesBack,
-          leavesFront
-        );
+        addLeafCluster(rng, twigEnd, ang, Math.max(5, Math.round(8 * leafDensity)), 0.95 + rng() * 0.25, leavesBack, leavesFront);
       }
-      addLeafCluster(
-        rng,
-        limb.p3,
-        side === 1 ? -12 : 192,
-        Math.max(7, Math.round(11 * leafDensity)),
-        1.1,
-        leavesBack,
-        leavesFront
-      );
+      addLeafCluster(rng, limb.p3, side === 1 ? -12 : 192, Math.max(7, Math.round(11 * leafDensity)), 1.1, leavesBack, leavesFront);
       return tierBaseY + 72;
     }
 
     const count = slotItems.length;
     const gapBetween = 24;
-    const usableW = Math.max(120, availSpace - (count > 1 ? gapBetween : 0) - 18);
+    const usableW = Math.max(120, availSpace - (count > 1 ? gapBetween : 0) - 16);
     const maxCardW = isMobile
-      ? Math.min(266, usableW)
+      ? Math.min(264, usableW)
       : count === 1
-        ? Math.min(340, usableW * 0.86)
-        : Math.min(230, usableW * 0.5);
-    const maxCardH = isMobile ? 320 : count === 1 ? 330 : 250;
+        ? Math.min(336, usableW * 0.86)
+        : Math.min(232, usableW * 0.5);
+    const maxCardH = isMobile ? 320 : count === 1 ? 328 : 248;
     const targetArea = isMobile
       ? Math.min(48000, W * 112)
       : count === 1
@@ -488,44 +448,41 @@ function buildTreeLayout(
     const centerXs: number[] = [];
     if (isMobile) {
       const s0 = sized[0];
-      const slack = Math.max(0, availSpace - s0.w - 10);
-      const offsetFrac = 0.25 + (s0.idx % 3) * 0.26;
-      const cx = trunkX + trunkHalf + 14 + s0.w * 0.5 + slack * offsetFrac;
-      centerXs.push(cx);
+      const slack = Math.max(0, availSpace - s0.w - 8);
+      centerXs.push(trunkX + trunkHalf + 16 + s0.w * 0.5 + slack * (0.25 + (s0.idx % 3) * 0.25));
     } else if (count === 1) {
       const s0 = sized[0];
-      const slack = Math.max(0, availSpace - s0.w - 22);
-      const frac = 0.28 + tierProgress * 0.24 + rng() * 0.22;
-      const cx = trunkX + side * (trunkHalf + 22 + s0.w * 0.5 + slack * Math.min(0.88, frac));
-      centerXs.push(cx);
+      const slack = Math.max(0, availSpace - s0.w - 24);
+      centerXs.push(trunkX + side * (trunkHalf + 24 + s0.w * 0.5 + slack * Math.min(0.88, 0.28 + tierProgress * 0.24 + rng() * 0.22)));
     } else {
       const [inner, outer] = sized;
-      const innerStart = trunkX + side * (trunkHalf + 22);
-      const innerCx = innerStart + side * (inner.w * 0.5);
-      const outerCx = innerStart + side * (inner.w + gapBetween + outer.w * 0.5);
-      centerXs.push(innerCx, outerCx);
+      const innerStart = trunkX + side * (trunkHalf + 24);
+      centerXs.push(
+        innerStart + side * (inner.w * 0.5),
+        innerStart + side * (inner.w + gapBetween + outer.w * 0.5)
+      );
     }
 
     const outerFruitIdx = count - 1;
-    const outermostX = centerXs[outerFruitIdx];
     const outerTipX =
-      outermostX + side * (sized[outerFruitIdx].w * 0.5 + (isMobile ? 20 : 38) + rng() * 24);
+      centerXs[outerFruitIdx] + side * (sized[outerFruitIdx].w * 0.5 + (isMobile ? 20 : 40) + rng() * 24);
     const span = Math.abs(outerTipX - trunkX);
-    const forkY = tierBaseY + 46 + rng() * 14;
-    const tipY = tierBaseY + 10 + rng() * 20;
+    const forkY = tierBaseY + 48 + rng() * 12;
+    const tipY = tierBaseY + 8 + rng() * 20;
 
     const mainLimb: CubicCurve = {
       p0: { x: trunkX + side * (trunkHalf * 0.2), y: forkY },
       p1: { x: trunkX + side * span * 0.34, y: tierBaseY - 22 - rng() * 14 },
       p2: { x: trunkX + side * span * 0.7, y: tierBaseY - 8 + rng() * 10 },
-      p3: {
-        x: Math.max(12, Math.min(W - 12, outerTipX)),
-        y: tipY,
-      },
+      p3: { x: Math.max(12, Math.min(W - 12, outerTipX)), y: tipY },
     };
 
-    const startW = isMobile ? 12 + tierProgress * 4 : 16 + tierProgress * 8 + (count > 1 ? 4 : 0);
-    const limbBuilt = buildTaperedBranch(mainLimb, startW, 2.4, 15);
+    const limbBuilt = buildTaperedBranch(
+      mainLimb,
+      isMobile ? 12 + tierProgress * 4 : 16 + tierProgress * 8 + (count > 1 ? 4 : 0),
+      2.4,
+      15
+    );
     branches.push({
       id: `limb-${side}-${tierBaseY}`,
       outlinePath: limbBuilt.outlinePath,
@@ -536,26 +493,27 @@ function buildTreeLayout(
 
     const twigCount = Math.max(3, Math.round((isMobile ? 3 : count > 1 ? 6 : 4) * leafDensity));
     for (let tw = 0; tw < twigCount; tw++) {
-      const frac = 0.24 + (tw / Math.max(1, twigCount - 1)) * 0.68;
-      const basePt = evalCubic(mainLimb, frac);
+      const basePt = evalCubic(mainLimb, 0.24 + (tw / Math.max(1, twigCount - 1)) * 0.68);
       const upwardBias = tw % 2 === 0 ? -1 : -0.35;
       const angDeg =
-        side === 1
-          ? upwardBias * 42 + (rng() - 0.4) * 30
-          : 180 - upwardBias * 42 + (rng() - 0.6) * 30;
+        side === 1 ? upwardBias * 42 + (rng() - 0.4) * 30 : 180 - upwardBias * 42 + (rng() - 0.6) * 30;
       const len = (isMobile ? 34 : 44) + rng() * 34;
       const rad = (angDeg * Math.PI) / 180;
       const endPt = {
         x: Math.max(16, Math.min(W - 16, basePt.x + Math.cos(rad) * len)),
         y: basePt.y + Math.sin(rad) * len,
       };
-      const twigCurve: CubicCurve = {
-        p0: basePt,
-        p1: { x: basePt.x + side * len * 0.35, y: basePt.y - 16 },
-        p2: { x: endPt.x - side * 8, y: endPt.y - 4 },
-        p3: endPt,
-      };
-      const tb = buildTaperedBranch(twigCurve, 5.2, 1.3, 8);
+      const tb = buildTaperedBranch(
+        {
+          p0: basePt,
+          p1: { x: basePt.x + side * len * 0.35, y: basePt.y - 16 },
+          p2: { x: endPt.x - side * 8, y: endPt.y - 4 },
+          p3: endPt,
+        },
+        5.2,
+        1.3,
+        8
+      );
       branches.push({
         id: `twig-${side}-${tierBaseY}-${tw}`,
         outlinePath: tb.outlinePath,
@@ -574,36 +532,17 @@ function buildTreeLayout(
       );
     }
 
-    addLeafCluster(
-      rng,
-      mainLimb.p3,
-      side === 1 ? -14 : 194,
-      Math.max(7, Math.round(10 * leafDensity)),
-      isMobile ? 0.92 : 1.15,
-      leavesBack,
-      leavesFront
-    );
-
-    addLeafCluster(
-      rng,
-      evalCubic(mainLimb, 0.2),
-      side === 1 ? -50 : 230,
-      Math.max(4, Math.round(6 * leafDensity)),
-      0.95,
-      leavesBack,
-      leavesFront
-    );
+    addLeafCluster(rng, mainLimb.p3, side === 1 ? -14 : 194, Math.max(7, Math.round(10 * leafDensity)), isMobile ? 0.92 : 1.15, leavesBack, leavesFront);
+    addLeafCluster(rng, evalCubic(mainLimb, 0.2), side === 1 ? -50 : 230, Math.max(4, Math.round(6 * leafDensity)), 0.95, leavesBack, leavesFront);
 
     let deepestY = tierBaseY + 72;
     sized.forEach((s, localIdx) => {
-      const targetX = centerXs[localIdx];
-      const { point } = findPointAtX(mainLimb, targetX);
-      const ropeLen = Math.round((isMobile ? 28 : 30) + rng() * (count > 1 ? 26 : 22));
-      const fruitBottom = point.y + ropeLen + s.h + 26;
+      const { point } = findPointAtX(mainLimb, centerXs[localIdx]);
+      const ropeLen = Math.round((isMobile ? 28 : 32) + rng() * (count > 1 ? 24 : 20));
+      const fruitBottom = point.y + ropeLen + s.h + 24;
       if (fruitBottom > deepestY) deepestY = fruitBottom;
 
       addLeafCluster(rng, point, side === 1 ? -35 : 215, 3, 0.72, leavesBack, leavesFront);
-
       fruits.push({
         item: s.item,
         index: s.idx,
@@ -616,8 +555,6 @@ function buildTreeLayout(
         swayDur: 4.8 + rng() * 3.4,
         swayDelay: -(rng() * 6),
         ropeCurveX: (rng() - 0.5) * 5,
-        sprigAngle: side === 1 ? -28 : 28,
-        alignRight: side === 1,
       });
     });
 
@@ -629,15 +566,15 @@ function buildTreeLayout(
     const tierStart = currentY;
     const leftBottom = isMobile ? tierStart : placeSideLimb(-1, tier.left, tierStart, progress);
     const rightBottom = placeSideLimb(1, tier.right, tierStart, progress);
-    currentY = Math.max(leftBottom, rightBottom) + (isMobile ? 54 : 62);
+    currentY = Math.max(leftBottom, rightBottom) + (isMobile ? 56 : 64);
   });
 
-  const groundY = currentY + (isMobile ? 84 : 112);
-  const totalHeight = groundY + (isMobile ? 76 : 92);
+  const groundY = currentY + (isMobile ? 80 : 112);
+  const totalHeight = groundY + (isMobile ? 72 : 96);
 
   const crownBaseY = isMobile ? 182 : 226;
   const crownCenterX = trunkCenterAtY(crownBaseY);
-  const crownTargets: Array<{ dx: number; dy: number; w0: number; leafCount: number }> = isMobile
+  const crownTargets = isMobile
     ? [
         { dx: -16, dy: -116, w0: 10, leafCount: 11 },
         { dx: 54, dy: -136, w0: 11, leafCount: 12 },
@@ -670,48 +607,17 @@ function buildTreeLayout(
       isPrimary: true,
     });
 
-    const midPt = evalCubic(shoot, 0.56);
     const domeAngle = Math.atan2(endY - crownBaseY, endX - crownCenterX) * (180 / Math.PI);
-    addLeafCluster(
-      rng,
-      midPt,
-      domeAngle,
-      Math.max(7, Math.round(ct.leafCount * 0.72 * leafDensity)),
-      isMobile ? 1.05 : 1.32,
-      leavesBack,
-      leavesFront
-    );
-    addLeafCluster(
-      rng,
-      shoot.p3,
-      domeAngle,
-      Math.max(8, Math.round(ct.leafCount * leafDensity)),
-      isMobile ? 1.1 : 1.38,
-      leavesBack,
-      leavesFront
-    );
+    addLeafCluster(rng, evalCubic(shoot, 0.56), domeAngle, Math.max(7, Math.round(ct.leafCount * 0.72 * leafDensity)), isMobile ? 1.05 : 1.32, leavesBack, leavesFront);
+    addLeafCluster(rng, shoot.p3, domeAngle, Math.max(8, Math.round(ct.leafCount * leafDensity)), isMobile ? 1.1 : 1.38, leavesBack, leavesFront);
   });
 
   const domeSamples = isMobile ? 5 : 8;
   for (let i = 0; i < domeSamples; i++) {
-    const frac = i / Math.max(1, domeSamples - 1);
-    const angle = Math.PI + frac * Math.PI;
-    const rx = isMobile ? 115 : Math.min(230, W * 0.24);
-    const ry = isMobile ? 62 : 95;
-    const lx = Math.max(
-      26,
-      Math.min(W - 26, crownCenterX + Math.cos(angle) * rx + (isMobile ? 76 : 0))
-    );
-    const ly = crownBaseY - 40 + Math.sin(angle) * ry;
-    addLeafCluster(
-      rng,
-      { x: lx, y: ly },
-      -90 + (rng() - 0.5) * 80,
-      Math.round(7 * leafDensity),
-      1.3,
-      leavesBack,
-      leavesFront
-    );
+    const angle = Math.PI + (i / Math.max(1, domeSamples - 1)) * Math.PI;
+    const lx = Math.max(26, Math.min(W - 26, crownCenterX + Math.cos(angle) * (isMobile ? 115 : Math.min(230, W * 0.24)) + (isMobile ? 76 : 0)));
+    const ly = crownBaseY - 40 + Math.sin(angle) * (isMobile ? 62 : 95);
+    addLeafCluster(rng, { x: lx, y: ly }, -90 + (rng() - 0.5) * 80, Math.round(7 * leafDensity), 1.3, leavesBack, leavesFront);
   }
 
   const trunkTopY = crownBaseY - 8;
@@ -724,25 +630,18 @@ function buildTreeLayout(
     const t = i / trunkSteps;
     const y = trunkTopY + t * (groundY - trunkTopY);
     const cx = trunkCenterAtY(y);
-    const baseR = isMobile ? 11 + t * 14 : 13 + t * 24;
-    const flareT = Math.max(0, (t - 0.8) / 0.2);
-    const flare = Math.pow(flareT, 2.2) * (isMobile ? 18 : 34);
-    const halfW = baseR + flare;
-
+    const halfW = (isMobile ? 11 + t * 14 : 13 + t * 24) + Math.pow(Math.max(0, (t - 0.8) / 0.2), 2.2) * (isMobile ? 18 : 34);
     trunkLeft.push({ x: cx - halfW, y });
     trunkRight.push({ x: cx + halfW, y });
-
     ridgeLines[0].push({ x: cx - halfW * 0.42 + Math.sin(t * 14) * 2.2, y });
     ridgeLines[1].push({ x: cx + Math.sin(t * 10 + 1.4) * 2.5, y });
     ridgeLines[2].push({ x: cx + halfW * 0.38 - Math.sin(t * 12 + 0.5) * 2.2, y });
   }
 
-  const trunkPts = [...trunkLeft, ...trunkRight.reverse()];
   const trunkPath =
-    trunkPts
+    [...trunkLeft, ...trunkRight.reverse()]
       .map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`)
       .join(" ") + " Z";
-
   const trunkRidges = ridgeLines.map((line) =>
     line.map((p, idx) => `${idx === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")
   );
@@ -752,10 +651,9 @@ function buildTreeLayout(
   for (let m = 0; m < mossCount; m++) {
     const mt = 0.2 + (m / mossCount) * 0.72;
     const my = trunkTopY + mt * (groundY - trunkTopY);
-    const cx = trunkCenterAtY(my);
     const side = m % 2 === 0 ? -1 : 1;
     mossPatches.push({
-      x: cx + side * (isMobile ? 7 : 12 + mt * 8),
+      x: trunkCenterAtY(my) + side * (isMobile ? 7 : 12 + mt * 8),
       y: my,
       rx: 5 + rng() * 6,
       ry: 14 + rng() * 18,
@@ -766,24 +664,19 @@ function buildTreeLayout(
 
   const groundCx = trunkCenterAtY(groundY);
   const roots: BranchGeometry[] = [];
-  const rootOffsets = isMobile ? [-26, 22, 68, 126] : [-152, -92, -38, 36, 94, 158];
-
-  rootOffsets.forEach((dx, idx) => {
-    const clampedEndX = Math.max(10, Math.min(W - 10, groundCx + dx));
-    const rootCurve: CubicCurve = {
-      p0: { x: groundCx + (dx > 0 ? 12 : -12), y: groundY - 26 },
-      p1: { x: groundCx + dx * 0.35, y: groundY + 4 },
-      p2: { x: groundCx + dx * 0.72, y: groundY + 12 + (idx % 2) * 8 },
-      p3: { x: clampedEndX, y: groundY + 26 + (idx % 2) * 10 },
-    };
-    const rb = buildTaperedBranch(rootCurve, isMobile ? 16 : 22, 3, 10);
-    roots.push({
-      id: `root-${idx}`,
-      outlinePath: rb.outlinePath,
-      ridgePaths: rb.ridgePaths,
-      fill: "#2c1f16",
-      isPrimary: true,
-    });
+  (isMobile ? [-26, 22, 68, 126] : [-152, -92, -38, 36, 94, 158]).forEach((dx, idx) => {
+    const rb = buildTaperedBranch(
+      {
+        p0: { x: groundCx + (dx > 0 ? 12 : -12), y: groundY - 26 },
+        p1: { x: groundCx + dx * 0.35, y: groundY + 4 },
+        p2: { x: groundCx + dx * 0.72, y: groundY + 12 + (idx % 2) * 8 },
+        p3: { x: Math.max(10, Math.min(W - 10, groundCx + dx)), y: groundY + 26 + (idx % 2) * 10 },
+      },
+      isMobile ? 16 : 22,
+      3,
+      10
+    );
+    roots.push({ id: `root-${idx}`, outlinePath: rb.outlinePath, ridgePaths: rb.ridgePaths, fill: "#2c1f16", isPrimary: true });
   });
 
   const grassBlades: TreeLayout["grassBlades"] = [];
@@ -791,8 +684,7 @@ function buildTreeLayout(
   const moundSpan = isMobile ? 170 : Math.min(440, W * 0.48);
   for (let g = 0; g < bladeCount; g++) {
     const gx = Math.max(8, Math.min(W - 8, groundCx + (rng() - 0.5) * moundSpan));
-    const distNorm = Math.abs(gx - groundCx) / (moundSpan * 0.5);
-    const gy = groundY + 14 + distNorm * 14 + rng() * 12;
+    const gy = groundY + 14 + (Math.abs(gx - groundCx) / (moundSpan * 0.5)) * 14 + rng() * 12;
     const h = 10 + rng() * 18;
     const lean = (rng() - 0.5) * 14;
     grassBlades.push({
@@ -801,20 +693,7 @@ function buildTreeLayout(
     });
   }
 
-  return {
-    width: W,
-    height: totalHeight,
-    groundY,
-    trunkPath,
-    trunkRidges,
-    roots,
-    mossPatches,
-    branches,
-    leavesBack,
-    leavesFront,
-    fruits,
-    grassBlades,
-  };
+  return { width: W, height: totalHeight, groundY, trunkPath, trunkRidges, roots, mossPatches, branches, leavesBack, leavesFront, fruits, grassBlades };
 }
 
 function renderLeafPath(leaf: LeafSprite): string {
@@ -827,16 +706,11 @@ function formatDate(iso: string): string {
   if (!iso) return "";
   const parsed = new Date(iso);
   if (Number.isNaN(parsed.getTime())) return "";
-  return parsed.toLocaleDateString("en-IN", {
-    day: "2-digit",
-    month: "short",
-    year: "numeric",
-  });
+  return parsed.toLocaleDateString("en-IN", { month: "short", year: "numeric" });
 }
 
 function getDisplayDate(item: MediaItem): string {
-  const custom = (item.takenDate || "").trim();
-  return custom || formatDate(item.uploadedAt);
+  return (item.takenDate || "").trim() || formatDate(item.uploadedAt);
 }
 
 const DRIFTING_LEAVES = [
@@ -851,8 +725,8 @@ const DRIFTING_LEAVES = [
 export function MediaTreeGallery({
   folder,
   heading,
-  emptyTitle = "No Frames Added Yet",
-  emptyHint = "Upload photos or short clips from your Harvish Admin Center or /upload and they will hang from this tree automatically.",
+  emptyTitle = "Coming Soon",
+  emptyHint = "Photographs from this chapter will appear here shortly.",
   hideWhenEmpty = false,
   defaultView = "tree",
 }: MediaTreeGalleryProps) {
@@ -869,12 +743,10 @@ export function MediaTreeGallery({
   useEffect(() => {
     const el = wrapperRef.current;
     if (!el) return;
-
     const updateWidth = () => {
       const next = Math.round(el.getBoundingClientRect().width);
       if (next > 0) setContainerWidth(next);
     };
-
     updateWidth();
     const ro = new ResizeObserver(updateWidth);
     ro.observe(el);
@@ -883,27 +755,21 @@ export function MediaTreeGallery({
 
   useEffect(() => {
     let cancelled = false;
-
     async function load() {
       try {
-        const res = await fetch(`/api/media/gallery?folder=${encodeURIComponent(folder)}`, {
-          cache: "no-store",
-        });
+        const res = await fetch(`/api/media/gallery?folder=${encodeURIComponent(folder)}`, { cache: "no-store" });
         const data = await res.json();
         if (!res.ok) {
-          if (!cancelled) setError(data.error || "Could not load media archive.");
+          if (!cancelled) setError("Unable to load these photographs right now.");
           return;
         }
-        if (!cancelled) {
-          setItems(Array.isArray(data.items) ? data.items : []);
-        }
+        if (!cancelled) setItems(Array.isArray(data.items) ? data.items : []);
       } catch {
-        if (!cancelled) setError("Network error while loading media archive.");
+        if (!cancelled) setError("Unable to load these photographs right now.");
       } finally {
         if (!cancelled) setLoading(false);
       }
     }
-
     load();
     return () => {
       cancelled = true;
@@ -925,14 +791,10 @@ export function MediaTreeGallery({
   }, [viewMode, items, containerWidth, measuredRatios, folder]);
 
   const closeLightbox = useCallback(() => setLightboxIdx(null), []);
-
   const stepLightbox = useCallback(
     (delta: number) => {
       if (items.length === 0) return;
-      setLightboxIdx((prev) => {
-        if (prev === null) return null;
-        return (prev + delta + items.length) % items.length;
-      });
+      setLightboxIdx((prev) => (prev === null ? null : (prev + delta + items.length) % items.length));
       soundEngine.playReelTick();
     },
     [items.length]
@@ -942,13 +804,11 @@ export function MediaTreeGallery({
     if (lightboxIdx === null) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") closeLightbox();
       else if (event.key === "ArrowRight") stepLightbox(1);
       else if (event.key === "ArrowLeft") stepLightbox(-1);
     };
-
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
@@ -958,42 +818,26 @@ export function MediaTreeGallery({
 
   if (loading) {
     return (
-      <div className="py-14 text-center">
-        <div className="inline-flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.24em] text-[var(--ink-muted)]">
-          <Leaf className="h-4 w-4 animate-pulse text-[#68a052]" />
-          <span>Growing Canopy...</span>
-        </div>
+      <div className="py-16 text-center">
+        <span className="t-label inline-flex items-center gap-2 text-(--ink-muted)">
+          <Leaf className="h-4 w-4 animate-pulse text-(--accent)" />
+          Loading gallery
+        </span>
       </div>
     );
   }
 
   if (error) {
-    return (
-      <div className="armor-plate py-8 text-center text-[14px] text-[var(--ink-muted)]">
-        {error}
-      </div>
-    );
+    return <div className="plate t-body rounded-xl p-12 text-center text-(--ink-muted)">{error}</div>;
   }
 
   if (items.length === 0) {
     if (hideWhenEmpty) return null;
     return (
-      <div className="armor-plate py-12 text-center">
-        <div className="mx-auto mb-3 flex justify-center text-[#68a052]">
-          <Leaf className="h-6 w-6" />
-        </div>
-        <h2 className="font-display text-2xl tracking-[0.06em] text-[var(--ink)]">
-          {emptyTitle}
-        </h2>
-        <p className="mx-auto mt-2 max-w-md text-[14.5px] leading-relaxed text-[var(--ink-muted)]">
-          {emptyHint}
-        </p>
-        <div className="mt-6">
-          <Link href="/upload" className="armor-btn-outline">
-            <UploadCloud className="h-4 w-4 text-[var(--accent)]" />
-            <span>Open Media Studio</span>
-          </Link>
-        </div>
+      <div className="plate rounded-xl p-12 text-center">
+        <Leaf className="mx-auto h-6 w-6 text-(--accent)" />
+        <h2 className="t-heading mt-4 text-(--ink)">{emptyTitle}</h2>
+        <p className="t-body mx-auto mt-4 max-w-md text-(--ink-muted)">{emptyHint}</p>
       </div>
     );
   }
@@ -1003,40 +847,27 @@ export function MediaTreeGallery({
 
   return (
     <div className="space-y-8">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
-        <div className="flex items-center gap-3">
-          <BladeStar className="h-3.5 w-3.5 text-[#68a052]" />
-          <span className="font-display text-2xl tracking-[0.06em] text-[var(--ink)]">
-            {heading ? `${heading} · ` : ""}
-            {items.length} {items.length === 1 ? "Fruit" : "Fruits"}
-          </span>
-        </div>
+      {/* Crisp Matte Gallery Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-(--line) pb-6">
+        <h2 className="t-heading text-(--ink)">{heading || "Gallery"}</h2>
 
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => setViewMode("tree")}
-            className={`inline-flex cursor-pointer items-center gap-2 border px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors ${
-              viewMode === "tree"
-                ? "border-[#5d9448] bg-[#2a5429] text-[#f3f8ef]"
-                : "border-[var(--line)] text-[var(--ink-muted)] hover:border-[#68a052] hover:text-[var(--ink)]"
-            }`}
+            className={`t-label cursor-pointer ${viewMode === "tree" ? "btn-outline-active" : "btn-outline"}`}
           >
-            <Leaf className="h-3.5 w-3.5" />
-            <span>Living Tree</span>
+            <Leaf className="h-4 w-4" />
+            <span>Canopy</span>
           </button>
 
           <button
             type="button"
             onClick={() => setViewMode("compact")}
-            className={`inline-flex cursor-pointer items-center gap-2 border px-3.5 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors ${
-              viewMode === "compact"
-                ? "border-[#5d9448] bg-[#2a5429] text-[#f3f8ef]"
-                : "border-[var(--line)] text-[var(--ink-muted)] hover:border-[#68a052] hover:text-[var(--ink)]"
-            }`}
+            className={`t-label cursor-pointer ${viewMode === "compact" ? "btn-outline-active" : "btn-outline"}`}
           >
-            <LayoutGrid className="h-3.5 w-3.5" />
-            <span>Compact</span>
+            <LayoutGrid className="h-4 w-4" />
+            <span>Grid</span>
           </button>
         </div>
       </div>
@@ -1044,38 +875,16 @@ export function MediaTreeGallery({
       <div ref={wrapperRef} className="relative w-full">
         {viewMode === "tree" ? (
           layout ? (
-            <div
-              className="relative mx-auto overflow-x-clip"
-              style={{ width: layout.width, height: layout.height }}
-            >
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-0 top-0 h-[78%]"
-                style={{
-                  background:
-                    "radial-gradient(ellipse 64% 58% at 50% 42%, rgba(44, 88, 42, 0.14) 0%, transparent 72%)",
-                }}
-              />
-
+            <div className="relative mx-auto overflow-x-clip" style={{ width: layout.width, height: layout.height }}>
               <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
                 {DRIFTING_LEAVES.map((dl, idx) => (
                   <span
                     key={idx}
                     className="tree-drifting-leaf absolute -top-6"
-                    style={
-                      {
-                        left: dl.left,
-                        animationDelay: dl.delay,
-                        animationDuration: dl.dur,
-                      } as React.CSSProperties
-                    }
+                    style={{ left: dl.left, animationDelay: dl.delay, animationDuration: dl.dur } as React.CSSProperties}
                   >
                     <svg width={dl.size * 2} height={dl.size} viewBox="0 0 24 12" fill="none">
-                      <path
-                        d="M 1 6 C 6 0.5, 16 0.5, 23 6 C 16 11.5, 6 11.5, 1 6 Z"
-                        fill={dl.color}
-                        opacity="0.72"
-                      />
+                      <path d="M 1 6 C 6 0.5, 16 0.5, 23 6 C 16 11.5, 6 11.5, 1 6 Z" fill={dl.color} opacity="0.72" />
                       <path d="M 1 6 L 21 6" stroke="#8dbb71" strokeWidth="0.6" opacity="0.55" />
                     </svg>
                   </span>
@@ -1086,7 +895,7 @@ export function MediaTreeGallery({
                 width={layout.width}
                 height={layout.height}
                 viewBox={`0 0 ${layout.width} ${layout.height}`}
-                className="pointer-events-none absolute inset-0 z-[1] block select-none"
+                className="pointer-events-none absolute inset-0 z-1 block select-none"
                 aria-hidden="true"
               >
                 <defs>
@@ -1097,7 +906,6 @@ export function MediaTreeGallery({
                     <stop offset="86%" stopColor="#2e2017" />
                     <stop offset="100%" stopColor="#17100b" />
                   </linearGradient>
-
                   <radialGradient id={`mound-${folder}`} cx="50%" cy="18%" r="60%">
                     <stop offset="0%" stopColor="#2b4d27" stopOpacity="0.82" />
                     <stop offset="48%" stopColor="#182c18" stopOpacity="0.65" />
@@ -1107,10 +915,7 @@ export function MediaTreeGallery({
 
                 <g>
                   {layout.leavesBack.map((leaf, i) => (
-                    <g
-                      key={`lb-${i}`}
-                      transform={`translate(${leaf.x.toFixed(1)}, ${leaf.y.toFixed(1)}) rotate(${leaf.angleDeg.toFixed(1)})`}
-                    >
+                    <g key={`lb-${i}`} transform={`translate(${leaf.x.toFixed(1)}, ${leaf.y.toFixed(1)}) rotate(${leaf.angleDeg.toFixed(1)})`}>
                       <path d={renderLeafPath(leaf)} fill={leaf.color} opacity="0.92" />
                     </g>
                   ))}
@@ -1129,14 +934,7 @@ export function MediaTreeGallery({
                     <g key={root.id}>
                       <path d={root.outlinePath} fill={root.fill} />
                       {root.ridgePaths.map((rd, rIdx) => (
-                        <path
-                          key={rIdx}
-                          d={rd}
-                          fill="none"
-                          stroke="#140d09"
-                          strokeWidth="1.2"
-                          opacity="0.6"
-                        />
+                        <path key={rIdx} d={rd} fill="none" stroke="#140d09" strokeWidth="1.2" opacity="0.6" />
                       ))}
                     </g>
                   ))}
@@ -1159,16 +957,7 @@ export function MediaTreeGallery({
 
                 <g>
                   {layout.mossPatches.map((mp, idx) => (
-                    <ellipse
-                      key={idx}
-                      cx={mp.x}
-                      cy={mp.y}
-                      rx={mp.rx}
-                      ry={mp.ry}
-                      fill={mp.fill}
-                      opacity="0.45"
-                      transform={`rotate(${mp.rot} ${mp.x} ${mp.y})`}
-                    />
+                    <ellipse key={idx} cx={mp.x} cy={mp.y} rx={mp.rx} ry={mp.ry} fill={mp.fill} opacity="0.45" transform={`rotate(${mp.rot} ${mp.x} ${mp.y})`} />
                   ))}
                 </g>
 
@@ -1177,14 +966,7 @@ export function MediaTreeGallery({
                     <g key={br.id}>
                       <path d={br.outlinePath} fill={br.fill} />
                       {br.ridgePaths.map((rd, rIdx) => (
-                        <path
-                          key={rIdx}
-                          d={rd}
-                          fill="none"
-                          stroke={rIdx === 0 ? "#1b120c" : "#674e39"}
-                          strokeWidth={br.isPrimary ? "1.1" : "0.7"}
-                          opacity={rIdx === 0 ? "0.55" : "0.28"}
-                        />
+                        <path key={rIdx} d={rd} fill="none" stroke={rIdx === 0 ? "#1b120c" : "#674e39"} strokeWidth={br.isPrimary ? "1.1" : "0.7"} opacity={rIdx === 0 ? "0.55" : "0.28"} />
                       ))}
                     </g>
                   ))}
@@ -1192,35 +974,16 @@ export function MediaTreeGallery({
 
                 <g>
                   {layout.leavesFront.map((leaf, i) => (
-                    <g
-                      key={`lf-${i}`}
-                      transform={`translate(${leaf.x.toFixed(1)}, ${leaf.y.toFixed(1)}) rotate(${leaf.angleDeg.toFixed(1)})`}
-                    >
+                    <g key={`lf-${i}`} transform={`translate(${leaf.x.toFixed(1)}, ${leaf.y.toFixed(1)}) rotate(${leaf.angleDeg.toFixed(1)})`}>
                       <path d={renderLeafPath(leaf)} fill={leaf.color} opacity="0.95" />
-                      <line
-                        x1="0"
-                        y1="0"
-                        x2={(leaf.length * 0.84).toFixed(1)}
-                        y2="0"
-                        stroke={leaf.veinColor}
-                        strokeWidth="0.65"
-                        opacity="0.42"
-                      />
+                      <line x1="0" y1="0" x2={(leaf.length * 0.84).toFixed(1)} y2="0" stroke={leaf.veinColor} strokeWidth="0.65" opacity="0.42" />
                     </g>
                   ))}
                 </g>
 
                 <g>
                   {layout.grassBlades.map((gb, idx) => (
-                    <path
-                      key={idx}
-                      d={gb.d}
-                      fill="none"
-                      stroke={gb.color}
-                      strokeWidth="1.7"
-                      strokeLinecap="round"
-                      opacity="0.82"
-                    />
+                    <path key={idx} d={gb.d} fill="none" stroke={gb.color} strokeWidth="1.7" strokeLinecap="round" opacity="0.82" />
                   ))}
                 </g>
               </svg>
@@ -1228,7 +991,6 @@ export function MediaTreeGallery({
               {layout.fruits.map((fruit) => {
                 const { item, index } = fruit;
                 const dateLabel = getDisplayDate(item);
-
                 return (
                   <div
                     key={item.fileId}
@@ -1245,52 +1007,14 @@ export function MediaTreeGallery({
                       } as React.CSSProperties
                     }
                   >
-                    <svg
-                      width={fruit.cardW}
-                      height={fruit.ropeLen + 10}
-                      viewBox={`0 0 ${fruit.cardW} ${fruit.ropeLen + 10}`}
-                      className="pointer-events-none block overflow-visible"
-                      aria-hidden="true"
-                    >
-                      <path
-                        d={`M ${fruit.cardW * 0.5} 3 Q ${fruit.cardW * 0.5 + fruit.ropeCurveX} ${(fruit.ropeLen + 6) * 0.5} ${fruit.cardW * 0.5} ${fruit.ropeLen + 4}`}
-                        fill="none"
-                        stroke="#8d7b5d"
-                        strokeWidth="1.8"
-                        strokeLinecap="round"
-                      />
-                      <path
-                        d={`M ${fruit.cardW * 0.5} 4 Q ${fruit.cardW * 0.5 - fruit.ropeCurveX * 1.4} ${(fruit.ropeLen + 6) * 0.55} ${fruit.cardW * 0.5} ${fruit.ropeLen + 2}`}
-                        fill="none"
-                        stroke="#4c7a40"
-                        strokeWidth="1.05"
-                        opacity="0.72"
-                      />
-                      <circle
-                        cx={fruit.cardW * 0.5}
-                        cy="3"
-                        r="3.2"
-                        fill="#7a684c"
-                        stroke="#2c1f16"
-                        strokeWidth="1"
-                      />
+                    <svg width={fruit.cardW} height={fruit.ropeLen + 10} viewBox={`0 0 ${fruit.cardW} ${fruit.ropeLen + 10}`} className="pointer-events-none block overflow-visible" aria-hidden="true">
+                      <path d={`M ${fruit.cardW * 0.5} 3 Q ${fruit.cardW * 0.5 + fruit.ropeCurveX} ${(fruit.ropeLen + 6) * 0.5} ${fruit.cardW * 0.5} ${fruit.ropeLen + 4}`} fill="none" stroke="#8d7b5d" strokeWidth="1.8" strokeLinecap="round" />
+                      <path d={`M ${fruit.cardW * 0.5} 4 Q ${fruit.cardW * 0.5 - fruit.ropeCurveX * 1.4} ${(fruit.ropeLen + 6) * 0.55} ${fruit.cardW * 0.5} ${fruit.ropeLen + 2}`} fill="none" stroke="#4c7a40" strokeWidth="1.05" opacity="0.72" />
+                      <circle cx={fruit.cardW * 0.5} cy="3" r="3.2" fill="#7a684c" stroke="#2c1f16" strokeWidth="1" />
                       <g transform={`translate(${fruit.cardW * 0.5}, ${fruit.ropeLen + 1})`}>
-                        <path
-                          d="M 0 0 C -8 -10, -20 -9, -24 -2 C -16 3, -6 4, 0 0 Z"
-                          fill="#4b7d3f"
-                        />
-                        <path
-                          d="M 0 0 C 8 -10, 20 -9, 24 -2 C 16 3, 6 4, 0 0 Z"
-                          fill="#5f944d"
-                        />
-                        <circle
-                          cx="0"
-                          cy="2.5"
-                          r="3"
-                          fill="#2e241b"
-                          stroke="#9e8759"
-                          strokeWidth="1.2"
-                        />
+                        <path d="M 0 0 C -8 -10, -20 -9, -24 -2 C -16 3, -6 4, 0 0 Z" fill="#4b7d3f" />
+                        <path d="M 0 0 C 8 -10, 20 -9, 24 -2 C 16 3, 6 4, 0 0 Z" fill="#5f944d" />
+                        <circle cx="0" cy="2.5" r="3" fill="#2e241b" stroke="#9e8759" strokeWidth="1.2" />
                       </g>
                     </svg>
 
@@ -1298,8 +1022,8 @@ export function MediaTreeGallery({
                       type="button"
                       onClick={() => setLightboxIdx(index)}
                       data-hover-sound="true"
-                      aria-label={`Maximize ${item.title}`}
-                      className="tree-fruit-photo group relative -mt-[5px] block cursor-pointer overflow-hidden rounded-[9px] border-[2px] border-[#506844]/55 bg-[#0e130e] text-left shadow-[0_18px_36px_-10px_rgba(0,0,0,0.88)] transition-all duration-300 hover:border-[#8dbb71] hover:shadow-[0_24px_48px_-10px_rgba(0,0,0,0.94),0_0_24px_-4px_rgba(110,162,84,0.34)] focus:outline-none"
+                      aria-label={`View ${item.title}`}
+                      className="group relative -mt-[5px] block cursor-pointer overflow-hidden rounded-lg border-2 border-[#506844]/60 bg-[#0c100c] text-left shadow-2xl transition-all duration-300 hover:border-(--accent) focus:outline-none"
                       style={{ width: fruit.cardW, height: fruit.cardH }}
                     >
                       {item.isVideo ? (
@@ -1310,23 +1034,13 @@ export function MediaTreeGallery({
                             loop
                             playsInline
                             preload="metadata"
-                            onLoadedMetadata={(e) => {
-                              recordNaturalRatio(
-                                item.fileId,
-                                e.currentTarget.videoWidth,
-                                e.currentTarget.videoHeight
-                              );
-                            }}
-                            onMouseEnter={(e) => {
-                              e.currentTarget.play().catch(() => {});
-                            }}
-                            onMouseLeave={(e) => {
-                              e.currentTarget.pause();
-                            }}
+                            onLoadedMetadata={(e) => recordNaturalRatio(item.fileId, e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
+                            onMouseEnter={(e) => e.currentTarget.play().catch(() => {})}
+                            onMouseLeave={(e) => e.currentTarget.pause()}
                             className="block h-full w-full object-cover"
                           />
-                          <span className="pointer-events-none absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[9.5px] font-semibold uppercase tracking-[0.14em] text-[#e7f3df]">
-                            <Film className="h-2.5 w-2.5 text-[#7eb366]" />
+                          <span className="t-label pointer-events-none absolute left-2 top-2 inline-flex items-center gap-2 rounded bg-black/85 px-2 py-1 text-white">
+                            <Film className="h-3 w-3 text-(--accent)" />
                             Clip
                           </span>
                         </>
@@ -1339,74 +1053,52 @@ export function MediaTreeGallery({
                           height={fruit.cardH}
                           loading="lazy"
                           decoding="async"
-                          onLoad={(e) => {
-                            recordNaturalRatio(
-                              item.fileId,
-                              e.currentTarget.naturalWidth,
-                              e.currentTarget.naturalHeight
-                            );
-                          }}
+                          onLoad={(e) => recordNaturalRatio(item.fileId, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
                           className="block h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                         />
                       )}
 
-                      <span className="pointer-events-none absolute bottom-2 right-2 inline-flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                        <Expand className="h-3.5 w-3.5" />
+                      <span className="pointer-events-none absolute bottom-2 right-2 inline-flex h-8 w-8 items-center justify-center rounded bg-black/80 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
+                        <Expand className="h-4 w-4" />
                       </span>
                     </button>
 
                     <div className="tree-fruit-caption pointer-events-none mt-2 px-1 text-center opacity-0 transition-opacity duration-200">
-                      <p className="truncate text-[11.5px] font-medium text-[#eef4ea] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
-                        {item.title}
-                      </p>
-                      {dateLabel && (
-                        <p className="text-[9.5px] uppercase tracking-[0.14em] text-[#a7bca0] drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)]">
-                          {dateLabel}
-                        </p>
-                      )}
+                      <p className="t-label truncate text-(--ink)">{item.title}</p>
+                      {dateLabel && <p className="t-label mt-1 text-(--ink-muted)">{dateLabel}</p>}
                     </div>
                   </div>
                 );
               })}
             </div>
           ) : (
-            <div className="h-[340px] w-full" aria-hidden="true" />
+            <div className="h-[320px] w-full" aria-hidden="true" />
           )
         ) : (
-          <div className="columns-1 gap-5 space-y-5 sm:columns-2 lg:columns-3">
+          <div className="columns-1 gap-6 space-y-6 sm:columns-2 lg:columns-3">
             {items.map((item, idx) => {
               const dateLabel = getDisplayDate(item);
               return (
-                <figure
-                  key={item.fileId}
-                  data-hover-sound="true"
-                  className="group break-inside-avoid"
-                >
+                <figure key={item.fileId} data-hover-sound="true" className="group break-inside-avoid">
                   <button
                     type="button"
                     onClick={() => setLightboxIdx(idx)}
-                    aria-label={`Maximize ${item.title}`}
-                    className="relative block w-full cursor-pointer overflow-hidden rounded-[8px] border border-[#4a6540]/45 bg-[#0d120d] shadow-[0_14px_28px_-12px_rgba(0,0,0,0.8)] transition-all duration-300 hover:border-[#8dbb71]"
+                    aria-label={`View ${item.title}`}
+                    className="plate relative block w-full cursor-pointer overflow-hidden rounded-lg p-2 transition-colors duration-300 hover:border-(--accent)"
                   >
                     {item.isVideo ? (
-                      <div className="relative">
+                      <div className="relative overflow-hidden rounded">
                         <video
                           src={item.url}
                           muted
                           loop
                           playsInline
                           preload="metadata"
-                          onLoadedMetadata={(e) =>
-                            recordNaturalRatio(
-                              item.fileId,
-                              e.currentTarget.videoWidth,
-                              e.currentTarget.videoHeight
-                            )
-                          }
+                          onLoadedMetadata={(e) => recordNaturalRatio(item.fileId, e.currentTarget.videoWidth, e.currentTarget.videoHeight)}
                           className="block h-auto w-full object-contain"
                         />
-                        <span className="pointer-events-none absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/75 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white">
-                          <Film className="h-3 w-3 text-[#7eb366]" />
+                        <span className="t-label pointer-events-none absolute left-2 top-2 inline-flex items-center gap-2 rounded bg-black/85 px-2 py-1 text-white">
+                          <Film className="h-3 w-3 text-(--accent)" />
                           Clip
                         </span>
                       </div>
@@ -1419,24 +1111,14 @@ export function MediaTreeGallery({
                         height={item.height || undefined}
                         loading="lazy"
                         decoding="async"
-                        onLoad={(e) =>
-                          recordNaturalRatio(
-                            item.fileId,
-                            e.currentTarget.naturalWidth,
-                            e.currentTarget.naturalHeight
-                          )
-                        }
-                        className="block h-auto w-full object-contain transition-transform duration-500 group-hover:scale-[1.02]"
+                        onLoad={(e) => recordNaturalRatio(item.fileId, e.currentTarget.naturalWidth, e.currentTarget.naturalHeight)}
+                        className="block h-auto w-full rounded object-contain transition-transform duration-500 group-hover:scale-[1.02]"
                       />
                     )}
                   </button>
                   <figcaption className="mt-2 flex items-center justify-between gap-2 px-1">
-                    <span className="truncate text-[12px] font-medium text-[var(--ink-muted)] group-hover:text-[var(--ink)]">
-                      {item.title}
-                    </span>
-                    <span className="text-[10.5px] text-[var(--ink-faint)]">
-                      {dateLabel || String(idx + 1).padStart(2, "0")}
-                    </span>
+                    <span className="t-label truncate text-(--ink)">{item.title}</span>
+                    {dateLabel && <span className="t-label shrink-0 text-(--ink-muted)">{dateLabel}</span>}
                   </figcaption>
                 </figure>
               );
@@ -1451,13 +1133,13 @@ export function MediaTreeGallery({
           aria-modal="true"
           aria-label={activeItem.title}
           onClick={closeLightbox}
-          className="fixed inset-0 z-[95] flex flex-col items-center justify-center bg-black/95 p-4 sm:p-8"
+          className="fixed inset-0 z-95 flex flex-col items-center justify-center bg-black/95 p-4 sm:p-8"
         >
           <button
             type="button"
             onClick={closeLightbox}
-            aria-label="Close fullscreen view"
-            className="absolute right-5 top-5 z-20 inline-flex h-10 w-10 cursor-pointer items-center justify-center border border-white/25 bg-black/70 text-white transition-colors hover:border-[#8dbb71] hover:text-[#8dbb71]"
+            aria-label="Close"
+            className="btn-outline absolute right-6 top-6 z-20 inline-flex h-12 w-12 cursor-pointer items-center justify-center p-0"
           >
             <X className="h-5 w-5" />
           </button>
@@ -1470,8 +1152,8 @@ export function MediaTreeGallery({
                   e.stopPropagation();
                   stepLightbox(-1);
                 }}
-                aria-label="Previous photo"
-                className="absolute left-3 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-white/20 bg-black/65 text-white transition-colors hover:border-[#8dbb71] hover:text-[#8dbb71] sm:left-6"
+                aria-label="Previous"
+                className="btn-outline absolute left-4 top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center p-0"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -1482,48 +1164,26 @@ export function MediaTreeGallery({
                   e.stopPropagation();
                   stepLightbox(1);
                 }}
-                aria-label="Next photo"
-                className="absolute right-3 top-1/2 z-20 inline-flex h-11 w-11 -translate-y-1/2 cursor-pointer items-center justify-center border border-white/20 bg-black/65 text-white transition-colors hover:border-[#8dbb71] hover:text-[#8dbb71] sm:right-6"
+                aria-label="Next"
+                className="btn-outline absolute right-4 top-1/2 z-20 inline-flex h-12 w-12 -translate-y-1/2 cursor-pointer items-center justify-center p-0"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
             </>
           )}
 
-          <div
-            onClick={(e) => e.stopPropagation()}
-            className="flex max-h-[82vh] max-w-[90vw] flex-col items-center justify-center"
-          >
+          <div onClick={(e) => e.stopPropagation()} className="flex max-h-[82vh] max-w-[90vw] items-center justify-center">
             {activeItem.isVideo ? (
-              <video
-                src={activeItem.url}
-                controls
-                autoPlay
-                playsInline
-                className="max-h-[78vh] max-w-[90vw] rounded-[6px] object-contain"
-              />
+              <video src={activeItem.url} controls autoPlay playsInline className="max-h-[78vh] max-w-[90vw] rounded-lg object-contain" />
             ) : (
               // eslint-disable-next-line @next/next/no-img-element
-              <img
-                src={activeItem.fullUrl}
-                alt={activeItem.title}
-                className="max-h-[78vh] max-w-[90vw] rounded-[6px] object-contain"
-              />
+              <img src={activeItem.fullUrl} alt={activeItem.title} className="max-h-[78vh] max-w-[90vw] rounded-lg object-contain" />
             )}
           </div>
 
-          <div className="mt-4 flex flex-wrap items-center justify-center gap-4 text-center text-[11px] uppercase tracking-[0.2em] text-[#b3b3b3]">
-            <span className="font-display text-lg text-white">{activeItem.title}</span>
-            <span>
-              {String(lightboxIdx + 1).padStart(2, "0")} /{" "}
-              {String(items.length).padStart(2, "0")}
-            </span>
-            {activeDate && <span>{activeDate}</span>}
-            {activeItem.width && activeItem.height && (
-              <span>
-                {activeItem.width} × {activeItem.height}
-              </span>
-            )}
+          <div className="mt-6 flex flex-wrap items-center justify-center gap-4 text-center">
+            <span className="t-heading text-(--ink)">{activeItem.title}</span>
+            {activeDate && <span className="t-label text-(--accent)">{activeDate}</span>}
           </div>
         </div>
       )}
