@@ -19,6 +19,7 @@ const ROUTE_TITLES: Record<string, string> = {
 
 function resolveShutterTitle(pathname: string): string {
   if (ROUTE_TITLES[pathname]) return ROUTE_TITLES[pathname];
+  if (pathname.startsWith("/projects/")) return "PROJECT";
   if (pathname.startsWith("/blog/")) return "ESSAY";
   return "OPENING";
 }

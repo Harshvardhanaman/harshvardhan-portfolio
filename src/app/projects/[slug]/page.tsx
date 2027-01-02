@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowLeft, ArrowUpRight } from "lucide-react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -16,6 +17,7 @@ interface ExternalAction {
 }
 
 async function ProjectDetailView({ params }: { params: Promise<{ slug: string }> }) {
+  await connection();
   const { slug } = await params;
   const project = await fetchCmsProjectBySlug(slug);
   if (!project) notFound();

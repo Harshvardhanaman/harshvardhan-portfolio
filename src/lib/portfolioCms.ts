@@ -176,17 +176,22 @@ export function extractProjectLayers(project: CmsProject): CmsProjectLayer[] {
 
 async function fetchCmsJson<T>(path: string, timeoutMs = 8000): Promise<T | null> {
   const base = getHarvishApiBase();
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   try {
     const res = await fetch(`${base}${path}`, {
       method: "GET",
       headers: { Accept: "application/json" },
       cache: "no-store",
-      signal: AbortSignal.timeout(timeoutMs),
+      signal: controller.signal,
     });
     if (!res.ok) return null;
     return (await res.json()) as T;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 }
 

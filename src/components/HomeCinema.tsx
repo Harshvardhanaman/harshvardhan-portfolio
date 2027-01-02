@@ -10,38 +10,19 @@ import { CinemaPhoto } from "@/components/CinemaPhoto";
 import { ExplodedProjectView } from "@/components/ExplodedProjectView";
 import { SiteHeader } from "@/components/SiteHeader";
 import {
+  type CmsProject,
+  type CmsSiteSettings,
+  DEFAULT_SITE_SETTINGS,
+  extractProjectLayers,
+} from "@/lib/portfolioCms";
+import {
   FLAGSHIP_PROJECTS,
   type ProjectItem,
-  type ProjectLayer,
   type ProjectLink,
   SITE_CHAPTERS,
 } from "@/lib/siteData";
 
 gsap.registerPlugin(ScrollTrigger);
-
-interface CmsProjectDto {
-  roman: string;
-  slug: string;
-  title: string;
-  role: string;
-  stack: string;
-  status: string;
-  is_flagship: boolean;
-  cover_url: string | null;
-  live_url: string | null;
-  github_url?: string | null;
-  linkedin_url?: string | null;
-  social_url?: string | null;
-  social_label?: string | null;
-  case_study_md?: string | null;
-  layer_1_stage?: string | null;
-  layer_1_title?: string | null;
-  layer_1_detail?: string | null;
-  layer_2_stage?: string | null;
-  layer_2_title?: string | null;
-  layer_2_detail?: string | null;
-  summary: string;
-}
 
 function isSafeExternalUrl(raw: string | null | undefined): raw is string {
   if (!raw) return false;
@@ -53,27 +34,7 @@ function isSafeExternalUrl(raw: string | null | undefined): raw is string {
   }
 }
 
-function buildCmsLayers(p: CmsProjectDto, exactFallback: ProjectItem | undefined): ProjectLayer[] {
-  const custom: ProjectLayer[] = [];
-  if (p.layer_1_title?.trim() && p.layer_1_detail?.trim()) {
-    custom.push({
-      stage: p.layer_1_stage?.trim() || "Foundation",
-      title: p.layer_1_title.trim(),
-      detail: p.layer_1_detail.trim(),
-    });
-  }
-  if (p.layer_2_title?.trim() && p.layer_2_detail?.trim()) {
-    custom.push({
-      stage: p.layer_2_stage?.trim() || "Core Experience",
-      title: p.layer_2_title.trim(),
-      detail: p.layer_2_detail.trim(),
-    });
-  }
-  if (custom.length > 0) return custom;
-  return exactFallback ? [...exactFallback.layers] : [];
-}
-
-function buildCmsLinks(p: CmsProjectDto): ProjectLink[] {
+function buildCmsLinks(p: CmsProject): ProjectLink[] {
   const links: ProjectLink[] = [];
   if (isSafeExternalUrl(p.live_url)) {
     links.push({ label: "Visit Live", href: p.live_url, external: true });
@@ -101,6 +62,7 @@ export function HomeCinema() {
   const heroRef = useRef<HTMLElement | null>(null);
   const portraitRigRef = useRef<HTMLDivElement | null>(null);
   const rimGlowRef = useRef<HTMLDivElement | null>(null);
+  const [siteCopy, setSiteCopy] = useState<CmsSiteSettings>(DEFAULT_SITE_SETTINGS);
   const [flagshipProjects, setFlagshipProjects] = useState<readonly ProjectItem[]>(
     FLAGSHIP_PROJECTS
   );
@@ -108,12 +70,27 @@ export function HomeCinema() {
   const [portraitReady, setPortraitReady] = useState(false);
   const [showFloatingHarvish, setShowFloatingHarvish] = useState(false);
 
-  const camRef = useRef({
-    tx: 0,
-    ty: 0,
-    cx: 0,
-    cy: 0,
-  });
+  const camRef = useRef({ tx: 0, ty: 0, cx: 0, cy: 0 });
+
+  useEffect(() => {
+    let cancelled = false;
+    async function loadSettings() {
+      try {
+        const res = await fetch("/api/portfolio/settings", { cache: "no-store" });
+        if (!res.ok) return;
+        const data = (await res.json()) as { live?: boolean; settings?: CmsSiteSettings };
+        if (!cancelled && data.live && data.settings) {
+          setSiteCopy(data.settings);
+        }
+      } catch {
+        // Keep starter defaults silently.
+      }
+    }
+    loadSettings();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -121,7 +98,7 @@ export function HomeCinema() {
       try {
         const res = await fetch("/api/portfolio/projects", { cache: "no-store" });
         if (!res.ok) return;
-        const data = (await res.json()) as { live?: boolean; items?: CmsProjectDto[] };
+        const data = (await res.json()) as { live?: boolean; items?: CmsProject[] };
         if (!data.live || !Array.isArray(data.items) || data.items.length === 0) return;
 
         const flagged = data.items.filter((p) => p.is_flagship);
@@ -130,8 +107,8 @@ export function HomeCinema() {
         const mapped: ProjectItem[] = source.map((p) => {
           const validStatus: ProjectItem["status"] =
             p.status === "In Progress" || p.status === "Upcoming" ? p.status : "Live";
-          // Only reuse starter layers on an exact slug match — never borrow another project's copy.
           const exactFallback = FLAGSHIP_PROJECTS.find((fp) => fp.slug === p.slug);
+          const cmsLayers = extractProjectLayers(p);
 
           return {
             numeral: p.roman || exactFallback?.numeral || "I",
@@ -142,7 +119,7 @@ export function HomeCinema() {
             summary: p.summary,
             image: p.cover_url || `/images/project-${p.slug}.jpg`,
             status: validStatus,
-            layers: buildCmsLayers(p, exactFallback),
+            layers: cmsLayers,
             links: buildCmsLinks(p),
           };
         });
@@ -152,7 +129,7 @@ export function HomeCinema() {
           window.setTimeout(() => ScrollTrigger.refresh(), 120);
         }
       } catch {
-        // Keep starter defaults silently if CMS is temporarily offline.
+        // Keep starter defaults silently.
       }
     }
     loadLiveProjects();
@@ -194,7 +171,6 @@ export function HomeCinema() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  // Cursor-driven camera pan, subtle 3D tilt, and directional rim-light tracking for the portrait.
   useEffect(() => {
     const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReduced) return;
@@ -227,7 +203,6 @@ export function HomeCinema() {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
-  // Scroll camera dolly & parallax separating the right-side portrait from the single-line title.
   useEffect(() => {
     const heroEl = heroRef.current;
     if (!heroEl) return;
@@ -289,12 +264,14 @@ export function HomeCinema() {
     camRef.current.ty = 0;
   };
 
+  const fullHeroAlt = `${siteCopy.hero_first_name} ${siteCopy.hero_last_name}`.trim();
+
   return (
     <div className="relative z-10 min-h-screen w-full overflow-x-clip">
       <CinemaIntro portraitSrc={portraitSrc} />
       <SiteHeader activeRoute="/" />
 
-      {/* ACT I — FULL-BLEED LOW-KEY HERO: Single-Line Name Left + Animated Camera Portrait Right */}
+      {/* ACT I — FULL-BLEED LOW-KEY HERO */}
       <section
         id="act-hero"
         ref={heroRef}
@@ -307,7 +284,6 @@ export function HomeCinema() {
           aria-hidden="true"
         />
 
-        {/* Right-Side Portrait Stage with Scroll Dolly + Pointer 3D Camera + Breathing */}
         <div className="hero-portrait-scroll portrait-camera-stage pointer-events-none absolute inset-x-0 bottom-0 z-4 flex h-[54svh] items-end justify-center lg:inset-x-auto lg:inset-y-0 lg:right-0 lg:h-full lg:w-[46vw] lg:max-w-[660px] lg:justify-end lg:pr-[4vw] lg:pt-16">
           {portraitReady && (
             <div
@@ -325,7 +301,7 @@ export function HomeCinema() {
               <CinemaPhoto
                 key={portraitSrc}
                 src={portraitSrc}
-                alt="Harshvardhan Aman"
+                alt={fullHeroAlt}
                 variant="cutout"
                 priority
                 onReadyChange={setPortraitReady}
@@ -336,41 +312,42 @@ export function HomeCinema() {
           </div>
         </div>
 
-        {/* Single-Line Headline Anchored Left on Desktop / Above Portrait on Mobile */}
         <div className="hero-type-plane wrap relative z-6 flex flex-1 flex-col items-center justify-center pt-24 pb-44 text-center lg:items-start lg:justify-center lg:pt-20 lg:pb-0 lg:text-left">
           <h1 className="t-display scene-type-behind whitespace-nowrap text-(--ink)">
-            Harshvardhan{" "}
-            <span className="italic text-(--accent)">Aman</span>
+            {siteCopy.hero_first_name}
+            {siteCopy.hero_last_name ? (
+              <>
+                {" "}
+                <span className="italic text-(--accent)">{siteCopy.hero_last_name}</span>
+              </>
+            ) : null}
           </h1>
           <div className="mt-6 h-px w-40 bg-linear-to-r from-(--accent) to-transparent lg:w-56" />
         </div>
 
-        {/* Bottom Scrim + Quiet Cue */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 bottom-0 z-5 h-[32svh] bg-linear-to-t from-(--bg) via-(--bg)/50 to-transparent"
         />
 
         <div className="wrap relative z-10 flex w-full items-center justify-between gap-4 pb-8">
-          <span className="t-label text-(--ink-muted)">Patna · Bihar</span>
+          <span className="t-label text-(--ink-muted)">{siteCopy.hero_location}</span>
           <a href="#act-work" className="t-label editorial-cta">
-            Scroll to explore
+            {siteCopy.hero_cta_label}
           </a>
         </div>
       </section>
 
-      {/* ACT II — SELECTED WORK */}
+      {/* ACT II — SELECTED WORK (Spinning 3D Cards + Unlimited Auto-Scroll Layers) */}
       <section
         id="act-work"
         className="relative z-20 border-t border-(--line) bg-(--bg)/90 py-24 sm:py-32"
       >
-        <div className="wrap space-y-12">
+        <div className="wrap space-y-16">
           <div className="flex flex-wrap items-end justify-between gap-6" data-cam="mid">
             <div className="space-y-4">
-              <p className="t-label text-(--accent)">Selected Work</p>
-              <h2 className="t-heading text-(--ink)">
-                Hover or scroll through any build to unlayer it.
-              </h2>
+              <p className="t-label text-(--accent)">{siteCopy.work_eyebrow}</p>
+              <h2 className="t-heading text-(--ink)">{siteCopy.work_heading}</h2>
             </div>
 
             <Link href="/projects" className="t-label editorial-cta">
@@ -379,13 +356,9 @@ export function HomeCinema() {
             </Link>
           </div>
 
-          <div className="space-y-12">
+          <div className="space-y-16">
             {flagshipProjects.map((project) => (
-              <ExplodedProjectView
-                key={project.slug}
-                project={project}
-                defaultExploded={false}
-              />
+              <ExplodedProjectView key={project.slug} project={project} />
             ))}
           </div>
         </div>
@@ -398,14 +371,11 @@ export function HomeCinema() {
       >
         <div className="wrap space-y-12">
           <div className="max-w-2xl space-y-4" data-cam="mid">
-            <p className="t-label text-(--accent)">Archive</p>
-            <h2 className="t-heading text-(--ink)">
-              Every chapter, organized in quiet space.
-            </h2>
-            <p className="t-body text-(--ink-muted)">
-              Step through engineering builds, IIT Patna campus photographs, travel frames,
-              timeline milestones, and written reflections.
-            </p>
+            <p className="t-label text-(--accent)">{siteCopy.archive_eyebrow}</p>
+            <h2 className="t-heading text-(--ink)">{siteCopy.archive_heading}</h2>
+            {siteCopy.archive_subtitle && (
+              <p className="t-body text-(--ink-muted)">{siteCopy.archive_subtitle}</p>
+            )}
           </div>
 
           <div className="plate overflow-hidden rounded-xl" data-cam="mid">
@@ -436,7 +406,7 @@ export function HomeCinema() {
       </section>
 
       <a
-        href="https://harvish.onrender.com"
+        href={siteCopy.harvish_url}
         target="_blank"
         rel="noreferrer"
         aria-label="Speak with Harvish"
@@ -452,7 +422,7 @@ export function HomeCinema() {
 
       <footer className="relative z-20 border-t border-(--line) bg-(--bg) py-12">
         <div className="wrap flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <span className="t-label text-(--ink-muted)">Harshvardhan Aman · 2027</span>
+          <span className="t-label text-(--ink-muted)">{siteCopy.footer_text}</span>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent(REPLAY_INTRO_EVENT))}

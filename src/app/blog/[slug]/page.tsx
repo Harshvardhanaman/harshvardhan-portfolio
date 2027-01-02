@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import { ArrowLeft } from "lucide-react";
 import { SafeMarkdown } from "@/components/SafeMarkdown";
 import { SiteHeader } from "@/components/SiteHeader";
@@ -14,6 +15,7 @@ function formatPublishDate(iso: string | null): string {
 }
 
 async function BlogPostView({ params }: { params: Promise<{ slug: string }> }) {
+  await connection();
   const { slug } = await params;
   const post = await fetchCmsPostBySlug(slug);
   if (!post) notFound();

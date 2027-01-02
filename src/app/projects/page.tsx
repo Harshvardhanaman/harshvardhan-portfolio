@@ -2,12 +2,16 @@ import { Suspense } from "react";
 import { ExplodedProjectView } from "@/components/ExplodedProjectView";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { SubPageShell } from "@/components/SubPageShell";
-import { type CmsProject, fetchCmsProjects, isSafeHref } from "@/lib/portfolioCms";
+import {
+  type CmsProject,
+  extractProjectLayers,
+  fetchCmsProjects,
+  isSafeHref,
+} from "@/lib/portfolioCms";
 import {
   EXTRA_PROJECTS,
   FLAGSHIP_PROJECTS,
   type ProjectItem,
-  type ProjectLayer,
   type ProjectLink,
 } from "@/lib/siteData";
 
@@ -15,22 +19,6 @@ function mapCmsProject(p: CmsProject, staticPool: ProjectItem[]): ProjectItem {
   const validStatus: ProjectItem["status"] =
     p.status === "In Progress" || p.status === "Upcoming" ? p.status : "Live";
   const exactFallback = staticPool.find((sp) => sp.slug === p.slug);
-
-  const layers: ProjectLayer[] = [];
-  if (p.layer_1_title?.trim() && p.layer_1_detail?.trim()) {
-    layers.push({
-      stage: p.layer_1_stage?.trim() || "Foundation",
-      title: p.layer_1_title.trim(),
-      detail: p.layer_1_detail.trim(),
-    });
-  }
-  if (p.layer_2_title?.trim() && p.layer_2_detail?.trim()) {
-    layers.push({
-      stage: p.layer_2_stage?.trim() || "Core Experience",
-      title: p.layer_2_title.trim(),
-      detail: p.layer_2_detail.trim(),
-    });
-  }
 
   const links: ProjectLink[] = [];
   if (isSafeHref(p.live_url)) {
@@ -62,7 +50,7 @@ function mapCmsProject(p: CmsProject, staticPool: ProjectItem[]): ProjectItem {
     summary: p.summary,
     image: p.cover_url || `/images/project-${p.slug}.jpg`,
     status: validStatus,
-    layers: layers.length > 0 ? layers : exactFallback ? [...exactFallback.layers] : [],
+    layers: extractProjectLayers(p),
     links,
   };
 }
@@ -77,9 +65,9 @@ async function ProjectsList() {
       : [...staticPool];
 
   return (
-    <div className="space-y-12">
+    <div className="space-y-16">
       {items.map((project) => (
-        <ExplodedProjectView key={project.slug} project={project} defaultExploded={false} />
+        <ExplodedProjectView key={project.slug} project={project} />
       ))}
     </div>
   );
@@ -90,7 +78,7 @@ export default function ProjectsPage() {
     <SubPageShell
       activeRoute="/projects"
       eyebrow="Selected Work"
-      subtitle="Move your cursor over or scroll past any build to unlayer its foundation, core experience, and live interface."
+      subtitle="Scroll through any build to reveal every layer automatically, or hover a card to spin it in place."
       title="Projects"
     >
       <div className="space-y-16">
