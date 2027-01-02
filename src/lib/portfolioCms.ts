@@ -1,8 +1,12 @@
 /**
  * Server-side client for Harvish's public read-only Portfolio CMS APIs.
- * Optional fields remain nullable so Phase 4B Admin upgrades plug straight in
- * without breaking existing responses.
  */
+
+export interface CmsProjectLayer {
+  stage: string;
+  title: string;
+  detail: string;
+}
 
 export interface CmsProject {
   id: string;
@@ -21,6 +25,7 @@ export interface CmsProject {
   social_label?: string | null;
   summary: string;
   case_study_md: string;
+  layers?: CmsProjectLayer[];
   layer_1_stage?: string | null;
   layer_1_title?: string | null;
   layer_1_detail?: string | null;
@@ -87,6 +92,35 @@ export interface CmsMilestone {
   updated_at: string;
 }
 
+export interface CmsSiteSettings {
+  hero_first_name: string;
+  hero_last_name: string;
+  hero_location: string;
+  hero_cta_label: string;
+  work_eyebrow: string;
+  work_heading: string;
+  archive_eyebrow: string;
+  archive_heading: string;
+  archive_subtitle: string;
+  footer_text: string;
+  harvish_url: string;
+}
+
+export const DEFAULT_SITE_SETTINGS: CmsSiteSettings = {
+  hero_first_name: "Harshvardhan",
+  hero_last_name: "Aman",
+  hero_location: "Patna · Bihar",
+  hero_cta_label: "Scroll to explore",
+  work_eyebrow: "Selected Work",
+  work_heading: "Scroll or hover through any build to explore every layer.",
+  archive_eyebrow: "Archive",
+  archive_heading: "Every chapter, organized in quiet space.",
+  archive_subtitle:
+    "Step through engineering builds, IIT Patna campus photographs, travel frames, timeline milestones, and written reflections.",
+  footer_text: "Harshvardhan Aman · 2027",
+  harvish_url: "https://harvish.onrender.com",
+};
+
 const DEFAULT_HARVISH_API = "https://harvish.onrender.com";
 
 export function getHarvishApiBase(): string {
@@ -111,6 +145,35 @@ export function isSafeHref(url: string | null | undefined): boolean {
   }
 }
 
+export function extractProjectLayers(project: CmsProject): CmsProjectLayer[] {
+  if (Array.isArray(project.layers) && project.layers.length > 0) {
+    return project.layers
+      .filter((item) => item && (item.title?.trim() || item.detail?.trim()))
+      .map((item, idx) => ({
+        stage: item.stage?.trim() || `Layer ${idx + 1}`,
+        title: (item.title || "").trim(),
+        detail: (item.detail || "").trim(),
+      }));
+  }
+
+  const legacy: CmsProjectLayer[] = [];
+  if (project.layer_1_title?.trim() || project.layer_1_detail?.trim()) {
+    legacy.push({
+      stage: project.layer_1_stage?.trim() || "Foundation",
+      title: (project.layer_1_title || "").trim(),
+      detail: (project.layer_1_detail || "").trim(),
+    });
+  }
+  if (project.layer_2_title?.trim() || project.layer_2_detail?.trim()) {
+    legacy.push({
+      stage: project.layer_2_stage?.trim() || "Core Experience",
+      title: (project.layer_2_title || "").trim(),
+      detail: (project.layer_2_detail || "").trim(),
+    });
+  }
+  return legacy;
+}
+
 async function fetchCmsJson<T>(path: string, timeoutMs = 8000): Promise<T | null> {
   const base = getHarvishApiBase();
   try {
@@ -125,6 +188,10 @@ async function fetchCmsJson<T>(path: string, timeoutMs = 8000): Promise<T | null
   } catch {
     return null;
   }
+}
+
+export async function fetchCmsSettings(): Promise<CmsSiteSettings | null> {
+  return fetchCmsJson<CmsSiteSettings>("/api/v1/portfolio/settings");
 }
 
 export async function fetchCmsProjects(): Promise<CmsProject[] | null> {
